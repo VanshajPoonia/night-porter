@@ -2,12 +2,22 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import type { ExecResult } from "../src/exec.ts";
 import { observeFlaky, parseTestOutput, summarizeFlaky } from "../src/observe/flaky.ts";
 import { createFakeExec, type ScriptEntry } from "./support/fake-exec.ts";
 
 const FIXTURE = readFileSync(new URL("./fixtures/spool-test-output.txt", import.meta.url), "utf8");
+const FAILING_FIXTURE = readFileSync(
+  fileURLToPath(new URL("./fixtures/node-test-failing-stdout.txt", import.meta.url)),
+  "utf8"
+);
+const FAILING_MARKER = "✖ failing tests:";
+// Everything before the failure report block, which holds the summary lines.
+const FAILING_HEAD = FAILING_FIXTURE.slice(0, FAILING_FIXTURE.indexOf(FAILING_MARKER));
+const FAILING_BLOCK = FAILING_FIXTURE.slice(FAILING_FIXTURE.indexOf(FAILING_MARKER));
+const PASSING_HEAD = FAILING_HEAD.replace(/^✖ always wrong .*$/mu, "✔ always wrong (0.5ms)");
 const COMMAND = ["pnpm", "test"];
 
 // Each run answers with the next entry: entry i matches only on call i.
@@ -73,6 +83,13 @@ test("parseTestOutput reads TAP and skips SKIP, TODO and YAML blocks", () => {
     { name: "alpha", ok: true },
     { name: "beta", ok: false },
     { name: "epsilon", ok: true }
+  ]);
+});
+
+test("parseTestOutput stops at the failure report block of the spec reporter", () => {
+  assert.deepEqual(parseTestOutput(FAILING_FIXTURE), [
+    { name: "adds numbers", ok: true },
+    { name: "always wrong", ok: false }
   ]);
 });
 
@@ -142,6 +159,50 @@ test("observeFlaky keeps the parsed lines of a timed out run", async () => {
     assert.equal(obs.totalTestRuns, 2);
     assert.equal(obs.runsWithResults, 1);
     assert.equal(obs.failedRuns, 1);
+  });
+});
+
+function assertAlwaysWrongFlaky(obs: Awaited<ReturnType<typeof observeFlaky>>): void {
+  assert.deepEqual(obs.tests["always wrong"], { pass: 2, fail: 1 });
+  assert.deepEqual(obs.flaky, ["always wrong"]);
+  assert.deepEqual(obs.alwaysFailing, []);
+  assert.equal(obs.tests["failing tests:"], undefined);
+  assert.equal(obs.failedRuns, 1);
+  assert.equal(obs.totalTestRuns, 6);
+}
+
+test("observeFlaky does not count the failure report block of a failing run", async () => {
+  await withCloneDir(async (dir) => {
+    const fake = sequencedRuns([
+      { stdout: FAILING_FIXTURE, code: 1 },
+      { stdout: PASSING_HEAD, code: 0 },
+      { stdout: PASSING_HEAD, code: 0 }
+    ]);
+    const obs = await observeFlaky(fake.exec, { cloneDir: dir, command: COMMAND, runs: 3 });
+    assertAlwaysWrongFlaky(obs);
+  });
+});
+
+test("observeFlaky parses a failure report block on stderr on its own", async () => {
+  await withCloneDir(async (dir) => {
+    const headLines = FAILING_HEAD.split("\n").slice(0, 2).join("\n");
+    const fake = sequencedRuns([
+      { stdout: headLines, stderr: FAILING_BLOCK, code: 1 },
+      { stdout: PASSING_HEAD, code: 0 },
+      { stdout: PASSING_HEAD, code: 0 }
+    ]);
+    const obs = await observeFlaky(fake.exec, { cloneDir: dir, command: COMMAND, runs: 3 });
+    assertAlwaysWrongFlaky(obs);
+  });
+});
+
+test("observeFlaky still counts a passing line on stderr after a failure block on stdout", async () => {
+  await withCloneDir(async (dir) => {
+    const fake = sequencedRuns([{ stdout: FAILING_FIXTURE, stderr: "✔ from stderr (1ms)", code: 1 }]);
+    const obs = await observeFlaky(fake.exec, { cloneDir: dir, command: COMMAND, runs: 1 });
+    assert.deepEqual(obs.tests["from stderr"], { pass: 1, fail: 0 });
+    assert.deepEqual(obs.tests["always wrong"], { pass: 0, fail: 1 });
+    assert.equal(obs.totalTestRuns, 3);
   });
 });
 

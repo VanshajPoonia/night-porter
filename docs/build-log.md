@@ -24,6 +24,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T17 night PR checks observer | np-haiku | sess_029403a9d955c230 | completed (success) | $0.0138 | not connected yet | none |
 | 2026-12-17 | T18 observe step (runs the five observers, writes observations-NN.json, builds the Foreman brief) | np-sonnet | sess_bbfdb50b5b26a74c | completed (success) | $0.3423 | not connected yet | none |
 | 2026-12-17 | T19 cli: doctor and the dry run round (Omega workflow with checkpoints) | np-sonnet | sess_e761c9de868143d6 | completed (success) | $0.4414 | not connected yet | none |
+| 2026-12-17 | T21 flake parser stops at the failing tests block (real node --test fixture) | np-sonnet | sess_df4d493f8a1d4b92 | completed (success) | $0.1225 | not connected yet | none. Fixture made by hand from a throwaway node --test suite (one pass, one fail) in a temp dir, temp path replaced. New tests failed on the old parser (fail: 2 where 1 is true) |
 
 ## Hand work outside Tirion sessions
 

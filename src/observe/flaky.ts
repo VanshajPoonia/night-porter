@@ -28,10 +28,13 @@ const SPEC_LINE = /^([✔✖]) +(.+?)(?: \(\d+(?:\.\d+)?ms\))?\s*$/u;
 const TAP_LINE = /^(not ok|ok) \d+ - (.*)$/;
 const TAP_DIRECTIVE = /\s#\s*(SKIP|TODO)\b/i;
 const TAP_SUBTEST = /\s#\s*Subtest\b.*$/i;
+// The spec reporter repeats every failed test after this line, so reading stops here.
+const FAILURE_REPORT = /^✖ failing tests:?$/u;
 
 export function parseTestOutput(text: string): TestOutcome[] {
   const outcomes: TestOutcome[] = [];
   for (const line of text.split(/\r?\n/)) {
+    if (FAILURE_REPORT.test(line.trim())) break;
     const spec = SPEC_LINE.exec(line);
     if (spec !== null) {
       outcomes.push({ name: spec[2], ok: spec[1] === "✔" });
@@ -73,7 +76,7 @@ export async function observeFlaky(
   for (let run = 0; run < options.runs; run += 1) {
     const result = await exec.run(program, args, { cwd: options.cloneDir, timeoutMs });
     if (result.code !== 0 || result.timedOut) failedRuns += 1;
-    const outcomes = parseTestOutput(`${result.stdout}\n${result.stderr}`);
+    const outcomes = [...parseTestOutput(result.stdout), ...parseTestOutput(result.stderr)];
     if (outcomes.length === 0) {
       unparsedRuns += 1;
     } else {
