@@ -35,7 +35,7 @@ export interface DryRoundOptions {
 
 export const DRY_RUN_LINE = "dry run: publish skipped";
 
-// Observe only: no git, no gh pr create, no lock, nothing written in the clone.
+// Observe only: no git, no gh pr create, no lock. The test run writes the clone's ignored build folder.
 export async function runDryRound(options: DryRoundOptions): Promise<ObserveResult> {
   const { cfg, out } = options;
   const night = assertNightId(options.night);

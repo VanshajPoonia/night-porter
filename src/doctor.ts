@@ -108,7 +108,7 @@ function gitFailure(result: ExecResult): boolean {
 async function checkClone(cfg: Config, exec: Exec): Promise<DoctorCheck> {
   const dir = cfg.cloneDir;
   if (!existsSync(dir)) return check("clone", "fail", "missing");
-  const status = await exec.run("git", ["-C", dir, "status", "--porcelain"]);
+  const status = await exec.run("git", ["--no-optional-locks", "-C", dir, "status", "--porcelain"]);
   if (gitFailure(status)) return check("clone", "fail", "git status failed");
   if (status.stdout.trim() !== "") return check("clone", "fail", "has uncommitted changes");
   const branch = await exec.run("git", ["-C", dir, "rev-parse", "--abbrev-ref", "HEAD"]);

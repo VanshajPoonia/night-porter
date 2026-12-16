@@ -34,7 +34,7 @@ interface Setup {
 const upFetch = (async () => new Response('{"status":"UP"}')) as typeof fetch;
 
 function script(cfg: Config, o: Overrides): ScriptEntry[] {
-  const isGit = (args: readonly string[], sub: string): boolean => args[2] === sub;
+  const isGit = (args: readonly string[], sub: string): boolean => args.includes(sub);
   return [
     { match: (cmd) => cmd === "pnpm", result: { stdout: "11.1.2\n", ...o.pnpm } },
     { match: (cmd) => cmd === "gh", result: { stdout: "Logged in to github.com account someone-private\n", ...o.gh } },
@@ -155,10 +155,11 @@ test("the clone check runs only status and two rev-parse calls", async () => {
   const git = calls.filter((call) => call.cmd === "git");
   assert.equal(git.length, 3);
   assert.deepEqual(
-    git.map((call) => call.args[2]),
+    git.map((call) => call.args.find((arg) => arg === "status" || arg === "rev-parse")),
     ["status", "rev-parse", "rev-parse"]
   );
   assert.ok(git[0].args.includes("--porcelain"));
+  assert.equal(git[0].args[0], "--no-optional-locks");
 });
 
 test("vortex falls back to the first non empty line and to exit 0 as ok", async () => {
