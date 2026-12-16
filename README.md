@@ -20,7 +20,10 @@ Day 1 of the hackathon. The base is in place and the first parts of the engine e
 
 Three spikes are written up in [docs/spikes.md](docs/spikes.md): Tirion running headless, Omega resuming a killed workflow, and Omega calling a model inside a spend budget.
 
-Not built yet: the observers, the Foreman, Inspector and Clerk agents, the jobs that call Tirion, publishing and the morning report.
+- `src/observe/`: the five observers. `deps.ts` sorts `pnpm outdated` into safe bumps and held majors, `docsDrift.ts` compares the README with the routes and scripts, `flaky.ts` counts passes and failures per test over repeated runs, `sonar.ts` reads the SonarCloud gate and issues, `prChecks.ts` reads the night PR's checks. `index.ts` runs them and writes `observations-NN.json` plus a short brief for the Foreman.
+- `src/doctor.ts`, `src/round.ts` and `src/cli.ts`: `node src/cli.ts doctor` checks the tools, keys and the clone. `node src/cli.ts round --night <id> --dry-run` runs the observe step as an Omega workflow with checkpoints and publishes nothing. The other commands print "not built yet".
+
+Not built yet: the Foreman, Inspector and Clerk agents, the jobs that call Tirion, publishing and the morning report.
 
 ## How to run the tests
 
@@ -37,7 +40,7 @@ Tests use scripted stand ins for models and for Tirion. Nothing in `test/` spend
 
 ## Built with
 
-**Tirion is the main build tool.** Every source and test file in `src/` and `test/` was written by a Tirion session, one session per task. The one exception is `test/fixtures/tirion-result.json`, which is the unedited result JSON of the S2 Tirion run (session `sess_2330d6c507f975a2`). It held no key or home path, so nothing was replaced. The task specs are in [docs/tasks](docs/tasks) and every session is logged in [docs/build-log.md](docs/build-log.md) with its model, session id, outcome and cost. Tirion ran Claude Sonnet 5.5 for the core modules (lock, checkpoint, ledger) and Claude Haiku 5.5 for the small ones.
+**Tirion is the main build tool.** Every source and test file in `src/` and `test/` was written by a Tirion session, one session per task. The exceptions are the files in `test/fixtures/`. `tirion-result.json` is the unedited result JSON of the S2 Tirion run (session `sess_2330d6c507f975a2`) and held no key or home path. The others are real outputs saved by hand before the task that uses them: `pnpm outdated --json` and the test output from the Spool clone, Spool's README, package.json and page paths, and three SonarCloud API answers (one assignee field removed). The task specs are in [docs/tasks](docs/tasks) and every session is logged in [docs/build-log.md](docs/build-log.md) with its model, session id, outcome and cost. Tirion ran Claude Sonnet 5.5 for the core modules (lock, checkpoint, ledger) and Claude Haiku 5.5 for the small ones.
 
 **Claude Code** is the other AI tool. It wrote the task specs, read each diff before it was committed and ran the checks. It did not write the source files.
 
@@ -49,6 +52,8 @@ Made by hand:
 - The two small hand fixes in the build log: `scripts/` added to the `tsconfig.json` include list, and `mkdir -p coverage` added to `test:cov` because Node does not create the folder. The wrong 40 hex line in `docs/tasks/T05.md` was also corrected by hand.
 - The headers of `docs/build-log.md` and the text of `docs/spikes.md`.
 - The move from Omega 1.4.0 to 1.4.2 (`pnpm add -E`, then the S1 rerun and the notes).
+- The real sample fixtures in `test/fixtures/` (see above) and the Spool clone's `pnpm install` that made them.
+- Two small fixes after review: a period before the no results sentence in `summarizeFlaky`, and `doctor` reading the real `tirion vortex status` text.
 
 Vortex is not connected yet, so the build log says so in its Vortex column.
 

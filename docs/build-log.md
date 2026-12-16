@@ -35,3 +35,8 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | `scripts/tirion-np.sh` | five line wrapper that loads the key file named by `NP_ENV_FILE` into the one Tirion process |
 | 2026-12-17 | `README.md`, `docs/spikes.md` | corrected the fixture note, the Vortex key note, the Node 24 claim and the wrapper path after review |
 | 2026-12-17 | `package.json`, `pnpm-lock.yaml`, `docs/spikes.md`, `docs/tasks/T01.md` | Omega moved from 1.4.0 to 1.4.2 with `pnpm add -E` (the user approved). The lockfile pins `omega-core` and `omega-memory` at 1.4.2. S1 rerun passed and the notes were updated |
+| 2026-12-17 | `test/fixtures/` | real samples saved by hand before the observer tasks: `pnpm outdated --json` and the Spool test output (from the Spool clone after `pnpm install --frozen-lockfile`), Spool's README, package.json and page paths, three SonarCloud answers with one assignee field removed |
+| 2026-12-17 | `src/observe/flaky.ts` | `summarizeFlaky` now puts a period before the no test results sentence (T15 left it joined with a space) |
+| 2026-12-17 | `src/doctor.ts`, `test/doctor.test.ts` | the vortex line reads the `Details` line and stderr, because the real `tirion vortex status` prints `Vortex` first on stdout (T19 had picked that) |
+| 2026-12-17 | `docs/spikes.md`, `README.md` | the Thursday exit check section, and the observer and CLI notes |
+| 2026-12-17 | `test/doctor.test.ts`, `test/sonar.test.ts` | the fake secret strings renamed so the repo secret grep (`sk-ant-`, `squ_`) stays empty |

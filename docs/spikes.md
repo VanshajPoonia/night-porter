@@ -117,6 +117,67 @@ Shapes and differences:
 - `result.usage` is `{ inputTokens, outputTokens, totalTokens, costUsd }`. `ledger.snapshot()` is `{ inputTokens, outputTokens, totalTokens, usd }` and agreed with it.
 - The model string `claude-haiku-5-5` with a dash is what the Anthropic API takes. The OpenRouter style `anthropic/claude-haiku-5.5` from the plan does not apply.
 
+## Thursday exit check
+
+Run on Thu 17 Dec 2026 against the dedicated Spool clone (`~/nightshift-work/spool`, main at `6ccc84c`). Both commands ran through `sh -c 'set -a; . ~/.config/night-porter/env; set +a; exec node src/cli.ts ...'` so the Anthropic key was in that one process. No model call was made and nothing was pushed. Afterwards the clone was still on main at `6ccc84c` with a clean tree.
+
+### `node src/cli.ts doctor` (exit 0)
+
+```
+ok    node: v26.11.1
+ok    pnpm: 11.1.2
+ok    gh auth: logged in
+ok    tirion: tirion 0.4.0.980+ed94bc524628
+todo  vortex: not connected: Vortex is off in the settings for this folder
+ok    anthropic key: NP_ANTHROPIC_API_KEY is set
+ok    sonarcloud: SonarCloud UP
+ok    clone: main at 6ccc84c, clean
+doctor: 7 ok, 1 todo, 0 fail
+```
+
+Vortex shows `todo` because it is off today (see S2). `gh auth` prints only `logged in`, never the account name.
+
+### `node src/cli.ts round --night 2026-12-17-dry --dry-run` (exit 0, 9.5 s)
+
+```
+(node:PID) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step
+(Use `node --trace-warnings ...` to show where the warning was created)
+Night 2026-12-17-dry round 1 (2026-12-16T19:54:45.614Z)
+DEPENDENCIES
+safe bumps: gsap 3.15.0 to 3.15.1, lucide-react 1.55.0 to 1.92.0, eslint-config-next 16.4.6 to 16.5.2 (group next), next 16.4.6 to 16.5.2 (group next), playwright-core 1.64.0 to 1.66.0, @types/react 19.3.0 to 19.3.4 (group react), react 19.3.0 to 19.3.1 (group react), react-dom 19.3.0 to 19.3.1 (group react)
+held for a person: @types/node 20.19.43 to 26.6.12 (major), @types/three 0.180.0 to 0.187.0 (0.x minor), eslint 9.39.5 to 10.17.0 (major), three 0.180.0 to 0.187.0 (0.x minor), typescript 5.9.3 to 7.0.2 (major)
+DOCS DRIFT
+README route table is missing: /board/plan, /board/programs/gsoc, /v/[variant]
+README routes not in source: none
+README commands that match no script: none
+SONARQUBE (main)
+gate NONE, 28 issues at medium or high impact, top files: src/lib/programs.ts (3), src/components/landing/Inbound.tsx (2), src/components/landing/Phone.tsx (2), src/components/landing/scroll.ts (2), src/lib/feeds.ts (2)
+SONARQUBE (night PR)
+no night PR yet
+PR CHECKS
+no open PR for nightshift/2026-12-17-dry yet
+FLAKE WATCH
+0 flaky in 96 test runs (3 runs of 32 tests)
+observations: ~/nightshift-work/state/2026-12-17-dry/observations-01.json
+dry run: publish skipped
+sh -c   14.15s user 1.82s system 168% cpu 9.481 total
+```
+
+What it shows:
+- Held majors: `typescript` 5.9.3 to 7.0.2, `eslint` 9.39.5 to 10.17.0, `@types/node` 20 to 26, and `three` with `@types/three` (0.x minor).
+- Safe bumps: `next` and `eslint-config-next` together, `react`, `react-dom` and `@types/react` together, plus `gsap`, `lucide-react` and `playwright-core`.
+- Docs drift: `/board/plan` is missing from the README route table, as the plan said. The same check also found `/board/programs/gsoc` and `/v/[variant]`.
+- SonarCloud: the Spool project exists and has 28 issues at medium or high impact. The quality gate on Spool main answers `NONE`, which means no gate result has been computed there yet.
+- There is no night PR yet, so the PR checks and the PR scan say so and do not fail.
+- Flake watch: 0 flaky in 96 test runs. Nothing was planted.
+- The run wrote `observations-01.json`, a `round-01/checkpoint.json` with phase `finished` and a `run.log` into `~/nightshift-work/state/2026-12-17-dry/`, and it stopped at the line `dry run: publish skipped`.
+
+Plan differences found on the way:
+- `observe` does not fetch `origin/main` yet. The clone is read as it stands. The job code that resets and fetches comes later.
+- `pnpm outdated --json` lists only direct dependencies and gives no in range version, so a package whose newest release is a major (typescript, eslint, `@types/node`) is held with no smaller safe bump offered.
+- SonarCloud answers an unknown project with HTTP 200 and no issues on the issues call. Only the gate call returns 404, so `observeSonar` asks the gate first.
+- `tirion vortex status` prints a different layout now than in the fact sheet. It writes the useful line to stderr, so `doctor` reads both streams.
+
 ## Spend today
 
 See the total in `docs/build-log.md` (Tirion sessions) plus S3 at $0.0000154.
