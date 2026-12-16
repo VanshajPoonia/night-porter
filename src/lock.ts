@@ -1,4 +1,15 @@
-import { closeSync, mkdirSync, openSync, readFileSync, statSync, unlinkSync, writeSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import {
+  closeSync,
+  linkSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  unlinkSync,
+  writeSync
+} from "node:fs";
 import { dirname } from "node:path";
 
 export const LOCK_HELD_EXIT_CODE = 3;
@@ -35,6 +46,8 @@ export interface AcquireLockOptions {
   log?: (line: string) => void;
   now?: () => Date;
   isAlive?: (pid: number) => boolean;
+  // Test seam: called right before the stale lock is renamed away.
+  beforeStaleRename?: () => void;
 }
 
 // A lock file that is unreadable or not valid JSON is reported with pid 0.
@@ -130,6 +143,62 @@ function holderOrThrow(path: string, now: Date): LockHeldError {
   return new LockHeldError(holder?.pid ?? 0, holder?.startedAt ?? now.toISOString());
 }
 
+// Only one process at a time may run a takeover, so a live lock is never moved by a late taker.
+function tryTakeGuard(guardPath: string, now: () => Date): boolean {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      closeSync(openSync(guardPath, "wx"));
+      return true;
+    } catch (error) {
+      if (errorCode(error) !== "EEXIST") throw error;
+    }
+    // A guard left by a crashed taker is removed once it is old.
+    try {
+      if (now().getTime() - statSync(guardPath).mtime.getTime() <= CORRUPT_LOCK_STALE_MS) return false;
+    } catch {
+      continue;
+    }
+    removeIfPresent(guardPath);
+  }
+  return false;
+}
+
+// Move the dead holder's lock aside by rename so only one process can win the takeover.
+function takeOverStale(
+  path: string,
+  holder: Holder,
+  log: (line: string) => void,
+  beforeStaleRename: (() => void) | undefined
+): void {
+  // Build the unique name first so nothing slow sits between the re-read and the rename.
+  const movedPath = `${path}.stale.${process.pid}.${randomBytes(4).toString("hex")}`;
+  const again = readHolder(path);
+  if (again === undefined || !sameHolder(holder, again)) return;
+  beforeStaleRename?.();
+  try {
+    renameSync(path, movedPath);
+  } catch (error) {
+    if (errorCode(error) === "ENOENT") return;
+    throw error;
+  }
+  const moved = readHolder(movedPath);
+  if (moved === undefined || sameHolder(holder, moved)) {
+    removeIfPresent(movedPath);
+    return;
+  }
+  try {
+    linkSync(movedPath, path);
+  } catch (error) {
+    if (errorCode(error) !== "EEXIST") {
+      removeIfPresent(movedPath);
+      throw error;
+    }
+  }
+  removeIfPresent(movedPath);
+  log(`restored a live lock from pid ${moved.pid} started ${moved.startedAt}`);
+  throw new LockHeldError(moved.pid, moved.startedAt);
+}
+
 export function acquireLock(path: string, options: AcquireLockOptions): Lock {
   const now = options.now ?? (() => new Date());
   const isAlive = options.isAlive ?? defaultIsAlive;
@@ -146,9 +215,15 @@ export function acquireLock(path: string, options: AcquireLockOptions): Lock {
         : !isAlive(holder.pid);
       if (!stale) throw new LockHeldError(holder.pid, holder.startedAt);
       log(`stale lock from pid ${holder.pid} started ${holder.startedAt}, taking over`);
-      // Only remove the file if it still holds the same dead holder.
-      const again = readHolder(path);
-      if (again !== undefined && sameHolder(holder, again)) removeIfPresent(path);
+      const guardPath = `${path}.takeover`;
+      if (!tryTakeGuard(guardPath, now)) throw holderOrThrow(path, now());
+      try {
+        takeOverStale(path, holder, log, options.beforeStaleRename);
+        if (!tryCreate(path, info)) throw holderOrThrow(path, now());
+      } finally {
+        removeIfPresent(guardPath);
+      }
+      return createLock(path, info);
     }
     if (!tryCreate(path, info)) throw holderOrThrow(path, now());
   }

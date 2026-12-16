@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, unlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -218,6 +218,90 @@ test("a SIGKILLed holder leaves its lock and the next acquire takes it over", as
       assert.equal(readPid(path), process.pid);
     } finally {
       lock.release();
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+function staleFiles(dir: string): string[] {
+  return readdirSync(dir).filter((name) => name.includes(".stale."));
+}
+
+async function deadChildPid(): Promise<number> {
+  const proc = spawn(process.execPath, ["-e", ""], { stdio: "ignore" });
+  const pid = proc.pid ?? 0;
+  await new Promise<void>((resolve, reject) => {
+    proc.on("error", reject);
+    proc.on("close", () => resolve());
+  });
+  return pid;
+}
+
+test("a takeover that renames a fresh live lock restores it and throws LockHeldError", () => {
+  const dir = tempDir();
+  try {
+    const path = join(dir, "shift.lock");
+    writeFileSync(path, JSON.stringify({ pid: DEAD_PID, startedAt: "2026-01-01T00:00:00.000Z", night: "old" }));
+    const live = JSON.stringify({ pid: process.pid, startedAt: "2026-02-02T00:00:00.000Z", night: "other" });
+    const lines: string[] = [];
+    assert.throws(
+      () =>
+        acquireLock(path, {
+          night: "tonight",
+          log: (line) => lines.push(line),
+          isAlive: (pid) => pid !== DEAD_PID,
+          beforeStaleRename: () => writeFileSync(path, live)
+        }),
+      (error: unknown) => error instanceof LockHeldError && error.pid === process.pid
+    );
+    assert.equal(readFileSync(path, "utf8"), live);
+    assert.deepEqual(staleFiles(dir), []);
+    assert.ok(lines.some((line) => line.includes("restored a live lock")));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a stale takeover whose rename hits ENOENT creates a fresh lock", () => {
+  const dir = tempDir();
+  try {
+    const path = join(dir, "shift.lock");
+    writeFileSync(path, JSON.stringify({ pid: DEAD_PID, startedAt: "2026-01-01T00:00:00.000Z", night: "old" }));
+    const lock = acquireLock(path, {
+      night: "tonight",
+      isAlive: (pid) => pid !== DEAD_PID,
+      beforeStaleRename: () => unlinkSync(path)
+    });
+    try {
+      assert.equal(readPid(path), process.pid);
+      assert.deepEqual(staleFiles(dir), []);
+    } finally {
+      lock.release();
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("five children racing for a dead lock: exactly one takes over and keeps it", async () => {
+  const dir = tempDir();
+  try {
+    const path = join(dir, "shift.lock");
+    for (let round = 0; round < 5; round++) {
+      const deadPid = await deadChildPid();
+      writeFileSync(path, JSON.stringify({ pid: deadPid, startedAt: "2026-01-01T00:00:00.000Z", night: "old" }));
+      const startAt = Date.now() + 800;
+      const children = Array.from({ length: 5 }, () => startChild(path, startAt, 1500, "verify"));
+      const results = await Promise.all(children.map((child) => child.done));
+      const acquired = results.filter((r) => r.stdout.startsWith("acquired"));
+      const held = results.filter((r) => r.stdout.trim() === "held");
+      assert.equal(acquired.length, 1, `round ${round}: ${JSON.stringify(results)}`);
+      assert.equal(held.length, 4, `round ${round}`);
+      assert.equal(acquired[0]?.code, 0);
+      assert.equal(acquired[0]?.stdout, "acquired\nintact\n");
+      for (const r of held) assert.equal(r.code, LOCK_HELD_EXIT_CODE);
+      assert.deepEqual(staleFiles(dir), [], `round ${round}`);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });

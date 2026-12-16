@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { setTimeout } from "node:timers/promises";
 import { acquireLock, LOCK_HELD_EXIT_CODE, LockHeldError } from "../../src/lock.ts";
 import type { Lock } from "../../src/lock.ts";
@@ -34,6 +35,10 @@ if (mode === "term") {
   setInterval(() => {}, 1000);
 } else {
   await setTimeout(holdMs);
+  if (mode === "verify") {
+    const owner = (JSON.parse(readFileSync(lockPath, "utf8")) as { pid?: number }).pid;
+    process.stdout.write(owner === process.pid ? "intact\n" : "lost\n");
+  }
   lock.release();
   process.exit(0);
 }
