@@ -12,6 +12,7 @@ import {
   toolStep
 } from "@future-agi/omega-core";
 import type { AgentWorkflowCheckpoint, AgentWorkflowStreamEvent } from "@future-agi/omega-core";
+import { createCheckpointSaver } from "../../src/checkpoint.ts";
 
 export type Effect = { readonly step: string };
 export type SavedCheckpoint = { readonly workflowRunId: string; readonly checkpoint: AgentWorkflowCheckpoint };
@@ -70,11 +71,14 @@ export function checkpointSaver(dir: string) {
 export const readSavedCheckpoint = (dir: string): SavedCheckpoint =>
   JSON.parse(readFileSync(checkpointFile(dir), "utf8")) as SavedCheckpoint;
 
-export function createRunner(dir: string, options: { hangStep2?: boolean } = {}): AgentWorkflowRunner {
+export function createRunner(
+  dir: string,
+  options: { hangStep2?: boolean; onEvent?: (event: AgentWorkflowStreamEvent) => void } = {}
+): AgentWorkflowRunner {
   const tools = new ToolRegistry();
   for (const definition of createTools(dir, options)) tools.register(definition);
   const runtime = new OmegaRuntime({ tools, providers: new ProviderRegistry() });
-  return new AgentWorkflowRunner({ runtime, onEvent: checkpointSaver(dir) });
+  return new AgentWorkflowRunner({ runtime, onEvent: options.onEvent ?? checkpointSaver(dir) });
 }
 
 // Load the last saved checkpoint and continue from it; completed nodes are not run again.
@@ -87,4 +91,13 @@ if (process.argv[2] === "--run-with-hanging-step-2") {
   const dir = process.argv[3];
   if (dir === undefined) throw new Error("usage: spike-workflow.ts --run-with-hanging-step-2 <dir>");
   await createRunner(dir, { hangStep2: true }).run(spikeWorkflow(), { input: { orderId: "spike-1" } });
+}
+
+if (process.argv[2] === "--run-with-saver-and-hanging-step-2") {
+  const [dir, nightDirPath, night] = process.argv.slice(3);
+  if (dir === undefined || nightDirPath === undefined || night === undefined) {
+    throw new Error("usage: spike-workflow.ts --run-with-saver-and-hanging-step-2 <dir> <nightDir> <night>");
+  }
+  const onEvent = createCheckpointSaver(nightDirPath, { night, round: 1 });
+  await createRunner(dir, { hangStep2: true, onEvent }).run(spikeWorkflow(), { input: { orderId: "spike-1" } });
 }
