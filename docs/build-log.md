@@ -1,0 +1,7 @@
+# Build log
+
+Every source file in `src/` and `test/` was written by a Tirion session unless the last column says otherwise. Task specs are in `docs/tasks/`. Cost is Tirion's own estimate from `usage.session.estimated_usd_micros`. Vortex is not connected yet.
+
+| date | task | model | session id | outcome | cost | Vortex | hand fixes |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-17 | T01 Omega resume spike (S1) | np-sonnet | sess_dc769323430494c4 | completed (success) | $0.1836 | not connected yet | none |
