@@ -7,6 +7,7 @@ import { createScrubber, SECRET_ENV_NAMES } from "../src/scrub.ts";
 
 const HOME = "/home/porter-tester";
 const HEX_SHA = "0123456789abcdef0123456789abcdef01234567";
+const HEX_SECRET = "fedcba9876543210fedcba9876543210fedcba98";
 const ANTHROPIC_SECRET = "fake-anthropic-key-0001";
 const SONAR_SECRET = "fake-sonar-token-0002";
 const GITHUB_SECRET = "fake-github-token-0003";
@@ -36,10 +37,16 @@ test("a longer secret containing a shorter one is fully masked", () => {
   assert.equal(scrubber.text("fake-key-abcdefgh and fake-key"), "[secret] and [secret]");
 });
 
-test("a 40 hex string and a short value are left untouched", () => {
-  const env = { GH_TOKEN: HEX_SHA, SONAR_TOKEN: "abc" };
+test("a short secret value is left untouched", () => {
+  const env = { SONAR_TOKEN: "abc" };
   const scrubber = createScrubber({ env, home: HOME });
-  assert.equal(scrubber.text(`${HEX_SHA} abc`), `${HEX_SHA} abc`);
+  assert.equal(scrubber.text("abc"), "abc");
+});
+
+test("a configured 40 hex secret is masked while a different 40 hex sha passes", () => {
+  const env = { GH_TOKEN: HEX_SECRET };
+  const scrubber = createScrubber({ env, home: HOME });
+  assert.equal(scrubber.text(`${HEX_SECRET} ${HEX_SHA}`), `[secret] ${HEX_SHA}`);
 });
 
 test("unset and empty env values do nothing", () => {

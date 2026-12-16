@@ -22,7 +22,6 @@ export interface ScrubberOptions {
 const MASK = "[secret]";
 const HOME_MASK = "~";
 const MIN_SECRET_LENGTH = 6;
-const GIT_SHA_PATTERN = /^[0-9a-f]{40}$/i;
 
 // Secret values are read once here; later env changes do not affect the scrubber.
 export function createScrubber(options: ScrubberOptions = {}): Scrubber {
@@ -49,7 +48,6 @@ function secretNeedles(env: Record<string, string | undefined>): string[] {
   for (const name of SECRET_ENV_NAMES) {
     const value = env[name];
     if (value === undefined || value.length < MIN_SECRET_LENGTH) continue;
-    if (GIT_SHA_PATTERN.test(value)) continue;
     needles.add(value);
     needles.add(JSON.stringify(value).slice(1, -1));
   }
