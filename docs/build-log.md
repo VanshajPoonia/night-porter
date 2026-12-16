@@ -23,6 +23,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T16 SonarCloud observer (real Spool response fixtures) | np-sonnet | sess_4fe7328070e108d3 | completed (success) | $0.2158 | not connected yet | none (fixtures were saved by hand from the real API before the run) |
 | 2026-12-17 | T17 night PR checks observer | np-haiku | sess_029403a9d955c230 | completed (success) | $0.0138 | not connected yet | none |
 | 2026-12-17 | T18 observe step (runs the five observers, writes observations-NN.json, builds the Foreman brief) | np-sonnet | sess_bbfdb50b5b26a74c | completed (success) | $0.3423 | not connected yet | none |
+| 2026-12-17 | T19 cli: doctor and the dry run round (Omega workflow with checkpoints) | np-sonnet | sess_e761c9de868143d6 | completed (success) | $0.4414 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 
