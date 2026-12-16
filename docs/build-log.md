@@ -10,3 +10,4 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T04 exec and fake exec | np-haiku | sess_3599c65aedca6fba | completed (success) | $0.0090 | not connected yet | none (Tirion fixed its own typo before finishing) |
 | 2026-12-17 | T05 scrub | np-haiku | sess_236216d3bc0e6248 | completed (success) | $0.0110 | not connected yet | none |
 | 2026-12-17 | T06 runlog | np-haiku | sess_caa8f2d2b15c3504 | completed (success) | $0.0068 | not connected yet | none |
+| 2026-12-17 | T07 lock | np-sonnet | sess_5aef563eae195086 | completed (success) | $0.1624 | not connected yet | none |
