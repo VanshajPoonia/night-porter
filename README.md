@@ -37,7 +37,7 @@ Tests use scripted stand ins for models and for Tirion. Nothing in `test/` spend
 
 ## Built with
 
-**Tirion is the main build tool.** Every file in `src/` and `test/` was written by a Tirion session, one session per task. The task specs are in [docs/tasks](docs/tasks) and every session is logged in [docs/build-log.md](docs/build-log.md) with its model, session id, outcome and cost. Tirion ran Claude Sonnet 5.5 for the core modules (lock, checkpoint, ledger) and Claude Haiku 5.5 for the small ones.
+**Tirion is the main build tool.** Every source and test file in `src/` and `test/` was written by a Tirion session, one session per task. The one exception is `test/fixtures/tirion-result.json`, which is the unedited result JSON of the S2 Tirion run (session `sess_2330d6c507f975a2`). It held no key or home path, so nothing was replaced. The task specs are in [docs/tasks](docs/tasks) and every session is logged in [docs/build-log.md](docs/build-log.md) with its model, session id, outcome and cost. Tirion ran Claude Sonnet 5.5 for the core modules (lock, checkpoint, ledger) and Claude Haiku 5.5 for the small ones.
 
 **Claude Code** is the other AI tool. It wrote the task specs, read each diff before it was committed and ran the checks. It did not write the source files.
 
@@ -45,8 +45,8 @@ Made by hand:
 
 - `package.json`, `pnpm-lock.yaml` (from pnpm), `tsconfig.json`, `.nvmrc`, `.gitignore`, `LICENSE` and this README.
 - `config/tirion-night.toml`, written after reading the Tirion settings docs.
-- `test/fixtures/tirion-result.json`, a real Tirion result with the home path replaced.
-- The two small hand fixes in the build log: `scripts/` added to the `tsconfig.json` include list, and `mkdir -p coverage` added to `test:cov` because Node does not create the folder.
+- `scripts/tirion-np.sh`, a five line wrapper that loads the key file into the one Tirion process.
+- The two small hand fixes in the build log: `scripts/` added to the `tsconfig.json` include list, and `mkdir -p coverage` added to `test:cov` because Node does not create the folder. The wrong 40 hex line in `docs/tasks/T05.md` was also corrected by hand.
 - The headers of `docs/build-log.md` and the text of `docs/spikes.md`.
 
 Vortex is not connected yet, so the build log says so in its Vortex column.

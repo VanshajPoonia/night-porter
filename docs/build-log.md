@@ -16,3 +16,13 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T10 CI workflow and Sonar config | np-haiku | sess_31d6afb8ea9599c7 | completed (success) | $0.0049 | not connected yet | package.json: test:cov makes coverage/ first (by hand, Node needs the folder) |
 | 2026-12-17 | T11 scrub masks a 40 hex secret | np-haiku | sess_1cc6005e7d8fdeb7 | completed (success) | $0.0115 | not connected yet | docs/tasks/T05.md wrong 40 hex line corrected by hand (committed here). Tirion's reply said the test constant was a placeholder, but the file held a real 40 hex string (its view was redacted); I checked it and the new test fails on the old code |
 | 2026-12-17 | T12 race safe stale lock takeover (first run stopped on a permission ask for a shell loop, resumed once) | np-sonnet | sess_c574abbed3cad07d | completed (success) | $0.3243 | not connected yet | none (Tirion added a takeover guard file on its own, reviewed and kept) |
+
+## Hand work outside Tirion sessions
+
+| date | file | what and why |
+| --- | --- | --- |
+| 2026-12-17 | `tsconfig.json` | `scripts/` added to the include list so `scripts/spike-s3.ts` is typechecked (before T02) |
+| 2026-12-17 | `package.json` | `test:cov` runs `mkdir -p coverage` first, because Node does not create the lcov folder (T10) |
+| 2026-12-17 | `docs/tasks/T05.md` | the line saying 40 hex strings must pass through now says only a non secret 40 hex string passes (with T11) |
+| 2026-12-17 | `scripts/tirion-np.sh` | five line wrapper that loads the key file named by `NP_ENV_FILE` into the one Tirion process |
+| 2026-12-17 | `README.md`, `docs/spikes.md` | corrected the fixture note, the Vortex key note, the Node 24 claim and the wrapper path after review |

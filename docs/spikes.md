@@ -1,6 +1,6 @@
 # Spike results
 
-Run on Thu 17 Dec 2026 after 00:01 IST. Tirion 0.4.0.980, Omega `@future-agi/omega-core` 1.4.0, Node 26.11.1 locally (the test suite also passes on Node 24.24.0, the CI version), pnpm 11.1.2.
+Run on Thu 17 Dec 2026 after 00:01 IST. Tirion 0.4.0.980, Omega `@future-agi/omega-core` 1.4.0, Node 26.11.1 locally, pnpm 11.1.2. I also ran the test suite once with the Node that `pnpm dlx node@24` fetched here, which printed `v24.24.0`: 71 tests, 0 failures. CI itself has not run yet.
 
 ## S2: Tirion headless
 
@@ -22,7 +22,7 @@ tirion vortex status; echo $?
 
 git -C ~/nightshift-work/spool switch -c spike/s2
 echo "Add one sentence to README.md under Run it saying tests need Node 24." | \
-  TIRION_SETTINGS_PATH=<repo>/config/tirion-night.toml setup/tirion-np --prompt "Do the task below." \
+  TIRION_SETTINGS_PATH=<repo>/config/tirion-night.toml scripts/tirion-np.sh --prompt "Do the task below." \
   --cd ~/nightshift-work/spool --format result-json --access workspace \
   --prompt-permission-mode fail-on-ask --timeout 600 > ~/nightshift-work/state/spike/s2.json
 ```
@@ -38,14 +38,14 @@ Outcome: exit 0, no permission card.
 | `provider`, `effective_model` | `anthropic`, `claude-haiku-5-5` (the night settings worked) |
 | `tools` | 2 calls (`read_slice`, `apply_patch`), 0 errors, 0 denials |
 | `permissions` | mode `fail-on-ask`, 0 auto approved, 0 denied |
-| `vortex` | `null` (not connected) |
+| `vortex` | there is no `vortex` key in the result, because Vortex is not connected |
 | `sandbox_degraded` | `false` |
 | run time | 7 s |
 | cost | $0.003618 (62,794 input, 569 output, 39,239 cached) |
 
 Shapes worth knowing:
 
-- Top level keys: `schema_version`, `session_id`, `outcome`, `exit_code`, `exit_classification`, `turn_ids`, `final_text`, `stop_reason`, `tools`, `permissions`, `usage`, `provider`, `configured_model`, `effective_model`, `memory_extraction_route`, `model_steps`, `sandbox_degraded`, `approval_bypass`, `vortex`. There is no `error` key on a success.
+- Top level keys: `schema_version`, `session_id`, `outcome`, `exit_code`, `exit_classification`, `turn_ids`, `final_text`, `stop_reason`, `tools`, `permissions`, `usage`, `provider`, `configured_model`, `effective_model`, `memory_extraction_route`, `model_steps`, `sandbox_degraded`, `approval_bypass`. There is no `error` key and no `vortex` key on a success.
 - There is no single cost field. The cost is `usage.session.estimated_usd_micros` (an integer, millionths of a dollar). `usage.session.usd_origin` was `local_estimate`. `usage.session` also has `input_tokens`, `output_tokens`, `cached_input_tokens`, `cache_write_input_tokens`, `reasoning_output_tokens`, `priced_provider_calls` and a `provider_requests` array with one entry per model call. `usage.turn` has the same totals.
 - `usage.pricing_status` is a list. Its `pricing.estimate_only` and `accounting_unavailable` flags tell you whether the number is trustworthy. `src/ledger.ts` treats a missing `usage.session` as an unknown cost.
 - stderr carries the session id on its first line (`tirion: session sess_...`), one `tool:` line per call and a last line with time, tool count, model, tokens and cost.
@@ -57,10 +57,10 @@ Differences from the plan:
 
 - The deny rule for `.env` reads uses `Read(.env*)` and `Search(.env*)` plus the nested `**/.env*` forms. The plan only had `Read(**/.env*)`. Tirion's own docs say `Read` does not cover search.
 - The plan said `permissions check` would be run "with the night settings". There is no `--settings` flag, so the check needs `TIRION_SETTINGS_PATH`. With the user settings file the same check says `ask`, so the night file is what makes it deny.
-- `TIRION_SETTINGS_PATH` replaces the whole user file, so the night file repeats the provider and model profile. The key stays in `~/.config/night-porter/env`, loaded only by `setup/tirion-np`.
+- `TIRION_SETTINGS_PATH` replaces the whole user file, so the night file repeats the provider and model profile. The key stays in `~/.config/night-porter/env`, loaded only by `scripts/tirion-np.sh`.
 - Vortex is off. Plan section 11 says to fall back to Tirion without Vortex plus SonarQube on the PR if it cannot be used. Nothing blocks yet because the SonarQube token does not exist.
 
-The scrubbed result is saved as `test/fixtures/tirion-result.json` (home path replaced by `~`). `src/ledger.ts` reads it in `test/ledger.test.ts`.
+The result is saved unchanged as `test/fixtures/tirion-result.json`. `src/ledger.ts` reads it in `test/ledger.test.ts`.
 
 Cleanup: the Spool clone went back to `main` with a clean tree and the `spike/s2` branch was deleted. Nothing was pushed.
 
