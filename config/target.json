@@ -1,0 +1,22 @@
+{
+  "repo": "VanshajPoonia/spool",
+  "baseBranch": "main",
+  "branchPrefix": "nightshift/",
+  "sonarProjectKey": "VanshajPoonia_spool",
+  "checks": {
+    "lint": ["pnpm", "lint"],
+    "typecheck": ["pnpm", "typecheck"],
+    "test": ["pnpm", "test"],
+    "build": ["pnpm", "build"]
+  },
+  "limits": {
+    "maxFiles": 12,
+    "maxChangedLines": 400,
+    "forbiddenPaths": [".github/**", ".env*", "vercel.json", "next.config.ts", "src/proxy.ts"],
+    "tirionTimeoutSec": 1200,
+    "tirionCapUsd": 0.5,
+    "nightCapUsd": 2,
+    "maxPushesPerNight": 3,
+    "tickMinutes": 20
+  }
+}
