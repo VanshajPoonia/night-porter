@@ -18,6 +18,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T12 race safe stale lock takeover (first run stopped on a permission ask for a shell loop, resumed once) | np-sonnet | sess_c574abbed3cad07d | completed (success) | $0.3243 | not connected yet | none (Tirion added a takeover guard file on its own, reviewed and kept) |
 | 2026-12-17 | T20 secretless SonarQube analysis in CI | np-haiku | sess_b09cd79dd723f056 | completed (success) | $0.0059 | not connected yet | none (I found the auth action sha with `gh api` and put it in the spec) |
 | 2026-12-17 | T13 dependency observer (real pnpm outdated fixture) | np-sonnet | sess_b5fa45164198192a | completed (success) | $0.2065 | not connected yet | none (fixtures were saved by hand from real output before the run) |
+| 2026-12-17 | T14 docs drift observer | np-sonnet | sess_bb5c4e22b754178c | completed (success) | $0.2128 | not connected yet | none (Tirion fixed its own fixture path in its test) |
 
 ## Hand work outside Tirion sessions
 
