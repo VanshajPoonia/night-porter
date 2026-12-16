@@ -48,6 +48,7 @@ Made by hand:
 - `scripts/tirion-np.sh`, a five line wrapper that loads the key file into the one Tirion process.
 - The two small hand fixes in the build log: `scripts/` added to the `tsconfig.json` include list, and `mkdir -p coverage` added to `test:cov` because Node does not create the folder. The wrong 40 hex line in `docs/tasks/T05.md` was also corrected by hand.
 - The headers of `docs/build-log.md` and the text of `docs/spikes.md`.
+- The move from Omega 1.4.0 to 1.4.2 (`pnpm add -E`, then the S1 rerun and the notes).
 
 Vortex is not connected yet, so the build log says so in its Vortex column.
 

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@future-agi/omega-core':
-        specifier: 1.4.0
-        version: 1.4.0
+        specifier: 1.4.2
+        version: 1.4.2
     devDependencies:
       '@types/node':
         specifier: 24.19.5
@@ -21,12 +21,12 @@ importers:
 
 packages:
 
-  '@future-agi/omega-core@1.4.0':
-    resolution: {integrity: sha512-XoiVmCzxaYqwg5lRtxyXX+UIlSk3PW8p4tdjXAaAQxs+TyZTjoF0dmgdWGTEBP7zXUGvSzsXy2/dtgM9zKrxVg==}
+  '@future-agi/omega-core@1.4.2':
+    resolution: {integrity: sha512-6Egy0W5OPrCr0QbCMKB22W0nC2V7gN2S4y5ajiEz99E7k1UqKic+fAzjcuJPzmImtXKTuDlsY6GIVkpo+z4hkQ==}
     engines: {node: '>=22.18.0'}
 
-  '@future-agi/omega-memory@1.4.0':
-    resolution: {integrity: sha512-x1qPDUgbS1WlfQS942Hv9Go1c7M9U0nyozynp6u1VTUL1unafmgRSUnmRgJw3szo5woZbI1MssfB7Vtm3oUUAQ==}
+  '@future-agi/omega-memory@1.4.2':
+    resolution: {integrity: sha512-9k3ddgDhxwW7j10mghJnJexBxhgCpN7IcCDU6boWBDlzwlgLEm2ljQHfkX2vcjQ5xJNnyA7OReF9/bZO7jM5nA==}
     engines: {node: '>=22.18.0'}
 
   '@types/node@24.19.5':
@@ -162,11 +162,11 @@ packages:
 
 snapshots:
 
-  '@future-agi/omega-core@1.4.0':
+  '@future-agi/omega-core@1.4.2':
     dependencies:
-      '@future-agi/omega-memory': 1.4.0
+      '@future-agi/omega-memory': 1.4.2
 
-  '@future-agi/omega-memory@1.4.0': {}
+  '@future-agi/omega-memory@1.4.2': {}
 
   '@types/node@24.19.5':
     dependencies:

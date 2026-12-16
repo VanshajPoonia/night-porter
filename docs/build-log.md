@@ -26,3 +26,4 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | `docs/tasks/T05.md` | the line saying 40 hex strings must pass through now says only a non secret 40 hex string passes (with T11) |
 | 2026-12-17 | `scripts/tirion-np.sh` | five line wrapper that loads the key file named by `NP_ENV_FILE` into the one Tirion process |
 | 2026-12-17 | `README.md`, `docs/spikes.md` | corrected the fixture note, the Vortex key note, the Node 24 claim and the wrapper path after review |
+| 2026-12-17 | `package.json`, `pnpm-lock.yaml`, `docs/spikes.md`, `docs/tasks/T01.md` | Omega moved from 1.4.0 to 1.4.2 with `pnpm add -E` (the user approved). The lockfile pins `omega-core` and `omega-memory` at 1.4.2. S1 rerun passed and the notes were updated |

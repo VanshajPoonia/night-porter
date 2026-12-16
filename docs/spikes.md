@@ -1,6 +1,6 @@
 # Spike results
 
-Run on Thu 17 Dec 2026 after 00:01 IST. Tirion 0.4.0.980, Omega `@future-agi/omega-core` 1.4.0, Node 26.11.1 locally, pnpm 11.1.2. I also ran the test suite once with the Node that `pnpm dlx node@24` fetched here, which printed `v24.24.0`: 71 tests, 0 failures. CI itself has not run yet.
+Run on Thu 17 Dec 2026 after 00:01 IST. Tirion 0.4.0.980, Omega `@future-agi/omega-core` 1.4.2 (first run on 1.4.0, rerun on 1.4.2, see S1), Node 26.11.1 locally, pnpm 11.1.2. I also ran the test suite once with the Node that `pnpm dlx node@24` fetched here, which printed `v24.24.0`: 71 tests, 0 failures. CI itself has not run yet.
 
 ## S2: Tirion headless
 
@@ -83,7 +83,7 @@ Outcome:
 - The child died with `{ code: null, signal: "SIGKILL" }`. The saved checkpoint had `completedNodeIds` `["input", "step_1"]` and no `.tmp` file left.
 - The resumed run had status `succeeded`.
 - Effect counts in `effects.jsonl`: `step_1` 1, `step_2` 2, `step_3` 1. So finished steps do not run again, and the step that was in flight runs again, as the Omega docs say.
-- All 18 plan exports exist at runtime in 1.4.0 as functions or classes: `AgentWorkflowRunner`, `OmegaRuntime`, `ProviderRegistry`, `ToolRegistry`, `defineWorkflow`, `inputStep`, `toolStep`, `agentStep`, `outputStep`, `tool`, `createProviderFromModel`, `SubagentSupervisor`, `createShellSubagentProfile`, `LocalSandbox`, `FileSubagentSessionStore`, `createSpendBudgetLedger`, `createSpendBudgetedModelProvider`, `runAgent`.
+- All 18 plan exports exist at runtime in 1.4.0 and 1.4.2 as functions or classes: `AgentWorkflowRunner`, `OmegaRuntime`, `ProviderRegistry`, `ToolRegistry`, `defineWorkflow`, `inputStep`, `toolStep`, `agentStep`, `outputStep`, `tool`, `createProviderFromModel`, `SubagentSupervisor`, `createShellSubagentProfile`, `LocalSandbox`, `FileSubagentSessionStore`, `createSpendBudgetLedger`, `createSpendBudgetedModelProvider`, `runAgent`.
 
 Differences from the plan and cookbook 39:
 
@@ -92,6 +92,8 @@ Differences from the plan and cookbook 39:
 - Omega prints a warning on resume: `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT: tool calls re-run on resume: no durable tool journal`. This is the in flight step running again. It confirms plan 3.3: every job step must be idempotent (look for the `Nightshift-Job` trailer first). A durable tool journal would be an alternative to look at later.
 - The saver on `workflow.checkpointed` is synchronous in our code, and the runner waited for it. The checkpoint was on disk before the kill in every run I made.
 - A resume is a new workflow run with a new id.
+
+Rerun on 1.4.2 (hand work, Thu 17 Dec): Omega 1.4.2 came out on 16 Dec 15:39Z and the user approved the move from 1.4.0. `pnpm add -E @future-agi/omega-core@1.4.2` pins it, and the lockfile now holds `@future-agi/omega-core@1.4.2` with `@future-agi/omega-memory@1.4.2`. `pnpm typecheck` exits 0. `test/spike-resume.test.ts` passes again (2 tests: the SIGKILL resume and the 18 exports) and the full suite is 71 tests, 0 failures. The `OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT` warning is unchanged.
 
 ## S3: Omega on the Anthropic key
 
@@ -110,7 +112,7 @@ Outcome: one real call on `anthropic:claude-haiku-5-5`, cost $0.0000154. The key
 Shapes and differences:
 
 - The provider id is the full spec, `anthropic:claude-haiku-5-5`.
-- `knownModelPrice("anthropic:claude-haiku-5-5")` returns `undefined` in 1.4.0. A hard budget with `maxRunUsd` needs a `priceTable` entry for the provider id. The script adds `inputPerMillionUsd: 0.10` and `outputPerMillionUsd: 0.50`, the same list price Tirion used for the S2 estimate.
+- `knownModelPrice("anthropic:claude-haiku-5-5")` returns `undefined` in 1.4.0 and still in 1.4.2. A hard budget with `maxRunUsd` needs a `priceTable` entry for the provider id. The script adds `inputPerMillionUsd: 0.10` and `outputPerMillionUsd: 0.50`, the same list price Tirion used for the S2 estimate.
 - `providerDefaults: false` was accepted.
 - `result.usage` is `{ inputTokens, outputTokens, totalTokens, costUsd }`. `ledger.snapshot()` is `{ inputTokens, outputTokens, totalTokens, usd }` and agreed with it.
 - The model string `claude-haiku-5-5` with a dash is what the Anthropic API takes. The OpenRouter style `anthropic/claude-haiku-5.5` from the plan does not apply.
