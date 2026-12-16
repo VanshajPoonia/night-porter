@@ -1,6 +1,6 @@
 # Spike results
 
-Run on Thu 17 Dec 2026 after 00:01 IST. Tirion 0.4.0.980, Omega `@future-agi/omega-core` 1.4.2 (first run on 1.4.0, rerun on 1.4.2, see S1), Node 26.11.1 locally, pnpm 11.1.2. I also ran the test suite once with the Node that `pnpm dlx node@24` fetched here, which printed `v24.24.0`: 71 tests, 0 failures. CI itself has not run yet.
+Run on Thu 17 Dec 2026 after 00:01 IST. Tirion 0.4.0.980, Omega `@future-agi/omega-core` 1.4.2 (first run on 1.4.0, rerun on 1.4.2, see S1), Node 26.11.1 locally, pnpm 11.1.2. I also ran the test suite once with the Node that `pnpm dlx node@24` fetched here, which printed `v24.24.0`: 71 tests, 0 failures. CI ran green on `ec967c2` (run 49882625776), with the SonarQube step skipped at that time.
 
 ## S2: Tirion headless
 
@@ -119,7 +119,7 @@ Shapes and differences:
 
 ## Thursday exit check
 
-Run on Thu 17 Dec 2026 against the dedicated Spool clone (`~/nightshift-work/spool`, main at `6ccc84c`). Both commands ran through `sh -c 'set -a; . ~/.config/night-porter/env; set +a; exec node src/cli.ts ...'` so the Anthropic key was in that one process. No model call was made and nothing was pushed. Afterwards the clone was still on main at `6ccc84c` with a clean tree.
+Run on Thu 17 Dec 2026 (a second time after the checkpoint scrub fix) against the dedicated Spool clone (`~/nightshift-work/spool`, main at `6ccc84c`). Both commands ran through `sh -c 'set -a; . ~/.config/night-porter/env; set +a; exec node src/cli.ts ...'` so the Anthropic key was in that one process. No model call was made and nothing was pushed. Afterwards the clone was still on main at `6ccc84c` with a clean tree.
 
 ### `node src/cli.ts doctor` (exit 0)
 
@@ -135,14 +135,14 @@ ok    clone: main at 6ccc84c, clean
 doctor: 7 ok, 1 todo, 0 fail
 ```
 
-Vortex shows `todo` because it is off today (see S2). `gh auth` prints only `logged in`, never the account name.
+Vortex shows `todo` because it is off today (see S2). `gh auth` prints only `logged in`, never the account name. In the pasted dry run output the home path was replaced with `~` and the process id with `PID`. The saved `round-01/checkpoint.json` holds no home path (a recursive grep for the home folder prefix on the night's state folder finds nothing), because the observe step's result is scrubbed before Omega saves it.
 
-### `node src/cli.ts round --night 2026-12-17-dry --dry-run` (exit 0, 9.5 s)
+### `node src/cli.ts round --night 2026-12-17-dry --dry-run` (exit 0, 5.8 s)
 
 ```
 (node:PID) [OMEGA_WORKFLOW_TOOL_JOURNAL_ABSENT] Warning: tool calls re-run on resume: no durable tool journal. Set up a tool journal, or move effects after the last workflowInterrupt() call; see https://docs.futureagi.com/docs/omega/orchestration/workflows-execution#pause-inside-a-tool-step
 (Use `node --trace-warnings ...` to show where the warning was created)
-Night 2026-12-17-dry round 1 (2026-12-16T19:54:45.614Z)
+Night 2026-12-17-dry round 1 (2026-12-16T20:07:32.977Z)
 DEPENDENCIES
 safe bumps: gsap 3.15.0 to 3.15.1, lucide-react 1.55.0 to 1.92.0, eslint-config-next 16.4.6 to 16.5.2 (group next), next 16.4.6 to 16.5.2 (group next), playwright-core 1.64.0 to 1.66.0, @types/react 19.3.0 to 19.3.4 (group react), react 19.3.0 to 19.3.1 (group react), react-dom 19.3.0 to 19.3.1 (group react)
 held for a person: @types/node 20.19.43 to 26.6.12 (major), @types/three 0.180.0 to 0.187.0 (0.x minor), eslint 9.39.5 to 10.17.0 (major), three 0.180.0 to 0.187.0 (0.x minor), typescript 5.9.3 to 7.0.2 (major)
@@ -160,7 +160,6 @@ FLAKE WATCH
 0 flaky in 96 test runs (3 runs of 32 tests)
 observations: ~/nightshift-work/state/2026-12-17-dry/observations-01.json
 dry run: publish skipped
-sh -c   14.15s user 1.82s system 168% cpu 9.481 total
 ```
 
 What it shows:
