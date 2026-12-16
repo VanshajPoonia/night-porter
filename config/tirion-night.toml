@@ -1,0 +1,46 @@
+schema_version = 1
+
+[telemetry]
+enabled = false
+
+[traces]
+uploads_enabled = false
+
+[feedback]
+uploads_enabled = false
+
+[limits]
+session_cost_cap_usd = 0.50
+
+[provider_profiles.anthropic]
+service = "anthropic"
+authentication = { primary = { source = "environment", name = "NP_ANTHROPIC_API_KEY" } }
+
+[model_profiles.np-haiku]
+provider_profile = "anthropic"
+base_model = "claude-haiku-5-5"
+
+[roles]
+build = "np-haiku"
+
+[permissions]
+deny = [
+  "Bash(git push *)",
+  "Bash(git commit *)",
+  "Bash(git reset *)",
+  "Bash(gh *)",
+  "Bash(curl *)",
+  "Read(.env*)",
+  "Search(.env*)",
+  "Read(**/.env*)",
+  "Search(**/.env*)",
+]
+
+[computer_use]
+enabled = false
+
+[browser]
+enabled = false
+
+[browser.connections]
+enabled = false
