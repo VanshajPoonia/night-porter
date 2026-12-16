@@ -1,0 +1,24 @@
+{
+  "name": "night-porter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Overnight upkeep for a repo: Omega agents plan, Tirion makes each change, SonarQube checks it.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.1.2",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:cov": "node --test --experimental-test-coverage --test-coverage-include=\"src/**\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"test/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "typescript": "7.0.2"
+  }
+}
