@@ -170,6 +170,19 @@ test("vortex falls back to the first non empty line and to exit 0 as ok", async 
   assert.equal(doctorExitCode(on.checks), 0);
 });
 
+test("a Details line of only spaces is not used and a normal one is, both fast", async () => {
+  const started = performance.now();
+  const hostile = await setup({ vortex: { stdout: "Vortex is off\nDetails" + " ".repeat(50000) + "\n" } });
+  const hostileElapsed = performance.now() - started;
+  assert.equal(byName(hostile.checks, "vortex").detail, "not connected: Vortex is off");
+  assert.ok(hostileElapsed < 500, `took ${hostileElapsed} ms`);
+  const normalStarted = performance.now();
+  const normal = await setup({ vortex: { stdout: "Vortex is off\nDetails   gone away  \n" } });
+  const normalElapsed = performance.now() - normalStarted;
+  assert.equal(byName(normal.checks, "vortex").detail, "not connected: gone away");
+  assert.ok(normalElapsed < 500, `took ${normalElapsed} ms`);
+});
+
 test("an unexpected error becomes a fail with its message", async () => {
   const tmp = mkdtempSync(join(tmpdir(), "night-porter-"));
   try {

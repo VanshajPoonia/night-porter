@@ -62,6 +62,15 @@ async function checkTirion(cfg: Config, exec: Exec): Promise<DoctorCheck> {
   return check("tirion", "fail", `cannot run ${cfg.tirionBin}`);
 }
 
+// A trimmed line of the form `Details <value>`, or undefined.
+function detailOf(candidate: string): string | undefined {
+  if (!candidate.startsWith("Details")) return undefined;
+  const next = candidate["Details".length];
+  if (next === undefined || next.trim() !== "") return undefined;
+  const value = candidate.slice("Details".length).trim();
+  return value === "" ? undefined : value;
+}
+
 async function checkVortex(cfg: Config, exec: Exec): Promise<DoctorCheck> {
   const result = await exec.run(cfg.tirionBin, ["vortex", "status"]);
   if (result.code === 0) return check("vortex", "ok", "connected");
@@ -69,7 +78,7 @@ async function checkVortex(cfg: Config, exec: Exec): Promise<DoctorCheck> {
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line !== "");
-  const details = lines.map((candidate) => /^Details\s+(.+)$/.exec(candidate)?.[1]).find((value) => value !== undefined);
+  const details = lines.map(detailOf).find((value) => value !== undefined);
   const line =
     details ?? lines.find((candidate) => candidate.startsWith("Vortex is")) ?? lines[0] ?? `exit ${result.code}`;
   return check("vortex", "todo", `not connected: ${line}`);

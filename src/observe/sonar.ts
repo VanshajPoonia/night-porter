@@ -208,7 +208,8 @@ async function getJson(url: string, options: SonarOptions): Promise<Fetched> {
 
 export async function observeSonar(options: SonarOptions): Promise<SonarObservation> {
   try {
-    const baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    let baseUrl = options.baseUrl ?? DEFAULT_BASE_URL;
+    while (baseUrl.endsWith("/")) baseUrl = baseUrl.slice(0, -1);
     const requested = Math.floor(options.maxIssues ?? DEFAULT_MAX_ISSUES);
     const maxIssues = Math.min(MAX_PAGE_SIZE, Math.max(1, Number.isFinite(requested) ? requested : DEFAULT_MAX_ISSUES));
     const unexpected: Failure = { available: false, reason: "SonarCloud sent an answer in an unexpected shape" };

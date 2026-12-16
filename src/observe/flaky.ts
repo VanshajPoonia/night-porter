@@ -1,4 +1,5 @@
 import type { Exec } from "../exec.ts";
+import { compareText } from "./sort.ts";
 
 export interface TestOutcome {
   name: string;
@@ -24,20 +25,32 @@ export interface FlakyObservation {
 
 const DEFAULT_TIMEOUT_MS = 600_000;
 // Top level spec lines only: the symbol sits in column 0 and nested lines are indented.
-const SPEC_LINE = /^([✔✖]) +(.+?)(?: \(\d+(?:\.\d+)?ms\))?\s*$/u;
+const TIMING_SUFFIX = / \(\d+(?:\.\d+)?ms\)$/;
 const TAP_LINE = /^(not ok|ok) \d+ - (.*)$/;
 const TAP_DIRECTIVE = /\s#\s*(SKIP|TODO)\b/i;
 const TAP_SUBTEST = /\s#\s*Subtest\b.*$/i;
 // The spec reporter repeats every failed test after this line, so reading stops here.
 const FAILURE_REPORT = /^✖ failing tests:?$/u;
 
+function parseSpecLine(line: string): TestOutcome | null {
+  const symbol = line[0];
+  if (symbol !== "✔" && symbol !== "✖") return null;
+  if (!line.startsWith(" ", 1)) return null;
+  let start = 1;
+  while (line.startsWith(" ", start)) start += 1;
+  const body = line.slice(start).trimEnd();
+  if (body === "") return null;
+  const name = body.replace(TIMING_SUFFIX, "");
+  return { name, ok: symbol === "✔" };
+}
+
 export function parseTestOutput(text: string): TestOutcome[] {
   const outcomes: TestOutcome[] = [];
   for (const line of text.split(/\r?\n/)) {
     if (FAILURE_REPORT.test(line.trim())) break;
-    const spec = SPEC_LINE.exec(line);
+    const spec = parseSpecLine(line);
     if (spec !== null) {
-      outcomes.push({ name: spec[2], ok: spec[1] === "✔" });
+      outcomes.push(spec);
       continue;
     }
     const tap = TAP_LINE.exec(line);
@@ -97,11 +110,11 @@ export async function observeFlaky(
   const flaky = [...stats]
     .filter(([, stat]) => stat.pass > 0 && stat.fail > 0)
     .map(([name]) => name)
-    .sort();
+    .sort(compareText);
   const alwaysFailing = [...stats]
     .filter(([, stat]) => stat.pass === 0 && stat.fail > 0)
     .map(([name]) => name)
-    .sort();
+    .sort(compareText);
 
   return {
     command: [...options.command],

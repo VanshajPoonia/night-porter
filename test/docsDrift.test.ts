@@ -242,3 +242,38 @@ test("observeDocsDrift throws for a missing README, package.json or app folder",
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+function timedCommands(readme: string): { commands: string[]; elapsed: number } {
+  const started = performance.now();
+  const commands = readmeCommands(readme);
+  return { commands, elapsed: performance.now() - started };
+}
+
+test("readmeCommands heading detection stays fast on hostile lines", () => {
+  const hostile = ["#" + " ".repeat(50000), "## " + "#".repeat(50000), "##" + "x".repeat(50000)];
+  for (const line of hostile) {
+    const readme = `## Run it\n\n\`\`\`\npnpm dev\n\`\`\`\n\n${line}\n\n\`\`\`\npnpm test\n\`\`\`\n`;
+    // A line of hashes closes the section, the other lines are plain text and keep it open.
+    const expected = line.startsWith("## ") ? ["pnpm dev"] : ["pnpm dev", "pnpm test"];
+    const { commands, elapsed } = timedCommands(readme);
+    assert.deepEqual(commands, expected);
+    assert.ok(elapsed < 500, `took ${elapsed} ms`);
+  }
+});
+
+test("readmeCommands recognises closing hashes and rejects seven hashes", () => {
+  const body = "\n```\npnpm dev\n```\n";
+  assert.deepEqual(readmeCommands("## Run it ##" + body), ["pnpm dev"]);
+  assert.deepEqual(readmeCommands("## Run it#" + body), ["pnpm dev"]);
+  assert.deepEqual(readmeCommands("####### Run it" + body), []);
+  assert.deepEqual(readmeCommands("##Run it" + body), []);
+});
+
+test("readmeCommands comment cut stays fast on long whitespace", () => {
+  for (const tail of [" ".repeat(50000), " ".repeat(50000) + "# note"]) {
+    const readme = `## Run it\n\n\`\`\`\npnpm dev${tail}\n\`\`\`\n`;
+    const { commands, elapsed } = timedCommands(readme);
+    assert.deepEqual(commands, ["pnpm dev"]);
+    assert.ok(elapsed < 500, `took ${elapsed} ms`);
+  }
+});

@@ -213,3 +213,38 @@ test("observeFlaky rejects an invalid run count or an empty command", async () =
   await assert.rejects(observeFlaky(fake.exec, { cloneDir: ".", command: [], runs: 1 }), Error);
   assert.equal(fake.calls.length, 0);
 });
+
+test("parseTestOutput stays fast on hostile spec lines", () => {
+  const timed = (text: string) => {
+    const started = performance.now();
+    const outcomes = parseTestOutput(text);
+    return { outcomes, elapsed: performance.now() - started };
+  };
+  const padded = timed("✔ " + " ".repeat(50000) + "x");
+  assert.deepEqual(padded.outcomes, [{ name: "x", ok: true }]);
+  assert.ok(padded.elapsed < 500, `took ${padded.elapsed} ms`);
+  const blank = timed("✔ " + " ".repeat(50000));
+  assert.deepEqual(blank.outcomes, []);
+  assert.ok(blank.elapsed < 500, `took ${blank.elapsed} ms`);
+  const words = timed("✔ " + "a ".repeat(25000));
+  assert.equal(words.outcomes.length, 1);
+  assert.ok(words.elapsed < 500, `took ${words.elapsed} ms`);
+});
+
+test("parseTestOutput cuts the timing suffix and the padding", () => {
+  assert.deepEqual(parseTestOutput("✔ name (12.5ms)"), [{ name: "name", ok: true }]);
+  assert.deepEqual(parseTestOutput("✔ (1ms)"), [{ name: "(1ms)", ok: true }]);
+  assert.deepEqual(parseTestOutput("✖ a b  "), [{ name: "a b", ok: false }]);
+  assert.deepEqual(parseTestOutput("✔   spaced (3ms)  "), [{ name: "spaced", ok: true }]);
+  assert.deepEqual(parseTestOutput("✔ "), []);
+  assert.deepEqual(parseTestOutput("✔   "), []);
+});
+
+test("observeFlaky lists flaky tests in code unit order", async () => {
+  const fake = sequencedRuns([
+    { stdout: "✔ b\n✖ a\n✔ B\n✖ [x]\n" },
+    { stdout: "✖ b\n✔ a\n✖ B\n✔ [x]\n" }
+  ]);
+  const obs = await observeFlaky(fake.exec, { cloneDir: ".", command: COMMAND, runs: 2 });
+  assert.deepEqual(obs.flaky, ["B", "[x]", "a", "b"]);
+});

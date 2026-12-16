@@ -1,5 +1,6 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { compareText } from "./sort.ts";
 
 export const PACKAGE_MANAGER_BUILTINS: Set<string> = new Set([
   "install",
@@ -50,7 +51,7 @@ const PAGE_FILE = /^page\.(tsx|ts|jsx|js)$/;
 const COMMAND_PREFIXES = ["pnpm ", "npm run ", "npm test", "yarn ", "npx "];
 
 function sortedUnique(values: string[]): string[] {
-  return [...new Set(values)].sort();
+  return [...new Set(values)].sort(compareText);
 }
 
 export function routesFromPagePaths(paths: string[]): string[] {
@@ -112,6 +113,17 @@ export function readmeRoutes(readme: string): string[] {
   return sortedUnique(routes);
 }
 
+function parseHeading(line: string): { level: number; text: string } | null {
+  let level = 0;
+  while (line[level] === "#") level += 1;
+  if (level < 1 || level > 6) return null;
+  const next = line[level];
+  if (next === undefined || next.trim() !== "") return null;
+  let text = line.slice(level).trim();
+  while (text.endsWith("#")) text = text.slice(0, -1);
+  return { level, text: text.trim() };
+}
+
 export function readmeCommands(readme: string): string[] {
   const lines = readme.split(/\r?\n/);
   let level = 0;
@@ -134,18 +146,18 @@ export function readmeCommands(readme: string): string[] {
     }
     if (inFence) {
       if (!inSection) continue;
-      const command = line.replace(/\s+#.*$/, "").trim();
+      const commentAt = line.search(/\s#/);
+      const command = (commentAt >= 0 ? line.slice(0, commentAt) : line).trim();
       if (COMMAND_PREFIXES.some((prefix) => command.startsWith(prefix))) commands.push(command);
       continue;
     }
-    const heading = /^(#{1,6})\s+(.*?)\s*#*\s*$/.exec(line);
+    const heading = parseHeading(line);
     if (heading === null) continue;
-    const headingLevel = (heading[1] ?? "").length;
     if (inSection) {
-      if (headingLevel <= level) break;
-    } else if ((heading[2] ?? "").trim().toLowerCase() === "run it") {
+      if (heading.level <= level) break;
+    } else if (heading.text.toLowerCase() === "run it") {
       inSection = true;
-      level = headingLevel;
+      level = heading.level;
     }
   }
   return [...new Set(commands)];

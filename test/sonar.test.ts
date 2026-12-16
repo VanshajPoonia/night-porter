@@ -327,3 +327,12 @@ test("baseUrl replaces the default host", async () => {
   await observeSonar({ projectKey: PROJECT, fetch, baseUrl: "http://localhost:9000/" });
   assert.equal(calls[0].url.origin, "http://localhost:9000");
 });
+
+test("a baseUrl with 50000 trailing slashes is trimmed fast", async () => {
+  const { fetch, calls } = fakeFetch({ body: GATE_OK });
+  const started = performance.now();
+  await observeSonar({ projectKey: PROJECT, fetch, baseUrl: "https://example.test" + "/".repeat(50000) });
+  const elapsed = performance.now() - started;
+  assert.ok(calls[0].url.href.startsWith("https://example.test/api/"), calls[0].url.href.slice(0, 60));
+  assert.ok(elapsed < 500, `took ${elapsed} ms`);
+});
