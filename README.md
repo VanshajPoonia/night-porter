@@ -16,7 +16,7 @@ Day 1 of the hackathon. The base is in place and the first parts of the engine e
 - `src/checkpoint.ts`: saves each Omega checkpoint atomically and finds the one to resume.
 - `src/ledger.ts`: the night's spend, saved to disk, with a hard cap.
 - `config/tirion-night.toml`: the Tirion settings for night jobs (cost cap, deny rules, no secrets).
-- `.github/workflows/ci.yml` and `sonar-project.properties`: CI and the SonarQube scan.
+- `.github/workflows/ci.yml` and `sonar-project.properties`: CI and the SonarQube scan, which is secretless (the job's OIDC token, no stored token).
 
 Three spikes are written up in [docs/spikes.md](docs/spikes.md): Tirion running headless, Omega resuming a killed workflow, and Omega calling a model inside a spend budget.
 
