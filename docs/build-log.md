@@ -19,6 +19,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T20 secretless SonarQube analysis in CI | np-haiku | sess_b09cd79dd723f056 | completed (success) | $0.0059 | not connected yet | none (I found the auth action sha with `gh api` and put it in the spec) |
 | 2026-12-17 | T13 dependency observer (real pnpm outdated fixture) | np-sonnet | sess_b5fa45164198192a | completed (success) | $0.2065 | not connected yet | none (fixtures were saved by hand from real output before the run) |
 | 2026-12-17 | T14 docs drift observer | np-sonnet | sess_bb5c4e22b754178c | completed (success) | $0.2128 | not connected yet | none (Tirion fixed its own fixture path in its test) |
+| 2026-12-17 | T15 flake watcher | np-haiku | sess_40d57597d8131a2b | completed (success) | $0.0171 | not connected yet | src/observe/flaky.ts: a period added before the no test results sentence in summarizeFlaky (by hand) |
 
 ## Hand work outside Tirion sessions
 

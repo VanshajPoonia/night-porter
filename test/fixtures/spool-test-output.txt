@@ -1,0 +1,41 @@
+$ tsc -p tsconfig.test.json && node --test ".test-build/tests/**/*.test.js"
+✔ nothing changed, nothing reported, even days later (60.943959ms)
+✔ each kind of change, one item per thread (8.073667ms)
+✔ your PRs say exactly why they're on you (33.039583ms)
+✔ failing checks are named (0.404625ms)
+✔ quiet threads past the limit are stalled, counted in days (0.294584ms)
+✔ other people's threads (0.75175ms)
+✔ claims: asked, assigned with a warning after 10 days, taken (1.222917ms)
+✔ bots, CLA Assistant included, never count as a person (0.200708ms)
+✔ a bot review before your last push doesn't put a PR on you (0.545208ms)
+✔ review threads on old code, or where you spoke last, aren't on you (15.1085ms)
+✔ org dates count calendar days, so later today reads today (43.561375ms)
+✔ only followed program dates, and LFX opens and closes (0.84225ms)
+✔ the calendar file escapes, folds and keeps stable IDs (13.168625ms)
+✔ a browser loading the page is a visit (74.189084ms)
+✔ link previews, crawlers and scripts are not visits (3.264166ms)
+✔ prefetches and non-GET requests are not visits (4.126833ms)
+✔ only a random UUID counts as a visitor ID (0.535791ms)
+✔ follow targets from names, links and @people (3.801042ms)
+✔ queries: labels ORed and quoted, accounts by user:, people by author: (1.847083ms)
+✔ free, asked for in the last 21 days, or covered by a PR in the same repo (16.3365ms)
+✔ maintainer rule and batches across repos (14.363583ms)
+✔ your own repos are left out, and merges are counted by month (8.364583ms)
+✔ weekly streaks: this week only breaks one once it's over (0.934ms)
+✔ a year card sums one calendar year (0.973333ms)
+✔ outsiders leave out bots and ticket-titled staff PRs, and count people (12.667209ms)
+✔ first answer skips the author and bots like CLA Assistant (0.765958ms)
+✔ CLA, DCO, claim lines, assign workflows and AI lines (1.807792ms)
+✔ open PRs per org leave out your own account (0.336166ms)
+✔ asking for an issue, and what isn't asking (8.634042ms)
+✔ LFX timeline rows become dates in the table's year (4.782958ms)
+✔ Atom with several links, and RSS with CDATA (4.793916ms)
+✔ good first issues: no repeats, 30+ stars, two per repo (2.013625ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 676.873375
