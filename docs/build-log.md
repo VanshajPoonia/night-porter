@@ -13,3 +13,4 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T07 lock | np-sonnet | sess_5aef563eae195086 | completed (success) | $0.1624 | not connected yet | none |
 | 2026-12-17 | T08 checkpoint | np-sonnet | sess_18fd75b517656c3c | completed (success) | $0.1967 | not connected yet | none |
 | 2026-12-17 | T09 ledger | np-sonnet | sess_d386bced02927371 | completed (success) | $0.1606 | not connected yet | none (Tirion fixed a wrong expectation in its own test) |
+| 2026-12-17 | T10 CI workflow and Sonar config | np-haiku | sess_31d6afb8ea9599c7 | completed (success) | $0.0049 | not connected yet | package.json: test:cov makes coverage/ first (by hand, Node needs the folder) |
