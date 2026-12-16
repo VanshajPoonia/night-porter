@@ -11,7 +11,7 @@ import type { ExecResult } from "../src/exec.ts";
 import { createFakeExec } from "./support/fake-exec.ts";
 import type { ExecCall, ScriptEntry } from "./support/fake-exec.ts";
 
-const KEY_VALUE = "sk-ant-secret-value-123456";
+const KEY_VALUE = "fake-anthropic-key-123456";
 const VORTEX_OUT = "Vortex\n\n  Status  disabled\n  Details            Vortex is off for this session.\nVortex is off in the settings for this folder\n";
 
 interface Overrides {

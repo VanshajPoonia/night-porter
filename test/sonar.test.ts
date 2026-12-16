@@ -152,16 +152,16 @@ test("a pull request is sent to both calls and reported", async () => {
 
 test("a token goes in a bearer header", async () => {
   const { fetch, calls } = fakeFetch({ body: GATE_OK }, { body: ISSUES });
-  await observeSonar({ projectKey: PROJECT, token: "squ_secret", fetch });
-  for (const call of calls) assert.equal(call.headers.get("Authorization"), "Bearer squ_secret");
+  await observeSonar({ projectKey: PROJECT, token: "fake-sonar-token", fetch });
+  for (const call of calls) assert.equal(call.headers.get("Authorization"), "Bearer fake-sonar-token");
 });
 
 test("HTTP 401 and 403 ask to check SONAR_TOKEN without leaking the token", async () => {
   for (const status of [401, 403]) {
     const { fetch } = fakeFetch({ body: '{"errors":[{"msg":"Invalid token"}]}', status });
-    const result = await observeSonar({ projectKey: PROJECT, token: "squ_secret", fetch });
+    const result = await observeSonar({ projectKey: PROJECT, token: "fake-sonar-token", fetch });
     assert.equal(reason(result), `SonarCloud refused the request (HTTP ${status}), check SONAR_TOKEN`);
-    assert.equal(JSON.stringify(result).includes("squ_secret"), false);
+    assert.equal(JSON.stringify(result).includes("fake-sonar-token"), false);
   }
 });
 
@@ -179,17 +179,17 @@ test("a rejected fetch is not reachable and hides the token", async () => {
   const failing = (async () => {
     throw new Error("getaddrinfo ENOTFOUND");
   }) as typeof fetch;
-  const result = await observeSonar({ projectKey: PROJECT, token: "squ_secret", fetch: failing });
+  const result = await observeSonar({ projectKey: PROJECT, token: "fake-sonar-token", fetch: failing });
   assert.equal(reason(result), "SonarCloud was not reachable: getaddrinfo ENOTFOUND");
-  assert.equal(JSON.stringify(result).includes("squ_secret"), false);
+  assert.equal(JSON.stringify(result).includes("fake-sonar-token"), false);
 });
 
 test("a fetch error that echoes the token is scrubbed", async () => {
   const failing = (async () => {
-    throw new Error("bad header Bearer squ_secret");
+    throw new Error("bad header Bearer fake-sonar-token");
   }) as typeof fetch;
-  const result = await observeSonar({ projectKey: PROJECT, token: "squ_secret", fetch: failing });
-  assert.equal(JSON.stringify(result).includes("squ_secret"), false);
+  const result = await observeSonar({ projectKey: PROJECT, token: "fake-sonar-token", fetch: failing });
+  assert.equal(JSON.stringify(result).includes("fake-sonar-token"), false);
 });
 
 test("bodies of the wrong shape are unexpected", async () => {
