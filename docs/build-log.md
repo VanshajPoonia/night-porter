@@ -17,6 +17,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T11 scrub masks a 40 hex secret | np-haiku | sess_1cc6005e7d8fdeb7 | completed (success) | $0.0115 | not connected yet | docs/tasks/T05.md wrong 40 hex line corrected by hand (committed here). Tirion's reply said the test constant was a placeholder, but the file held a real 40 hex string (its view was redacted); I checked it and the new test fails on the old code |
 | 2026-12-17 | T12 race safe stale lock takeover (first run stopped on a permission ask for a shell loop, resumed once) | np-sonnet | sess_c574abbed3cad07d | completed (success) | $0.3243 | not connected yet | none (Tirion added a takeover guard file on its own, reviewed and kept) |
 | 2026-12-17 | T20 secretless SonarQube analysis in CI | np-haiku | sess_b09cd79dd723f056 | completed (success) | $0.0059 | not connected yet | none (I found the auth action sha with `gh api` and put it in the spec) |
+| 2026-12-17 | T13 dependency observer (real pnpm outdated fixture) | np-sonnet | sess_b5fa45164198192a | completed (success) | $0.2065 | not connected yet | none (fixtures were saved by hand from real output before the run) |
 
 ## Hand work outside Tirion sessions
 

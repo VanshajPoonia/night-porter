@@ -1,0 +1,93 @@
+{
+  "@types/react": {
+    "current": "19.3.0",
+    "latest": "19.3.4",
+    "wanted": "19.3.0",
+    "isDeprecated": false,
+    "dependencyType": "devDependencies"
+  },
+  "gsap": {
+    "current": "3.15.0",
+    "latest": "3.15.1",
+    "wanted": "3.15.0",
+    "isDeprecated": false,
+    "dependencyType": "dependencies"
+  },
+  "react": {
+    "current": "19.3.0",
+    "latest": "19.3.1",
+    "wanted": "19.3.0",
+    "isDeprecated": false,
+    "dependencyType": "dependencies"
+  },
+  "react-dom": {
+    "current": "19.3.0",
+    "latest": "19.3.1",
+    "wanted": "19.3.0",
+    "isDeprecated": false,
+    "dependencyType": "dependencies"
+  },
+  "eslint-config-next": {
+    "current": "16.4.6",
+    "latest": "16.5.2",
+    "wanted": "16.4.6",
+    "isDeprecated": false,
+    "dependencyType": "devDependencies"
+  },
+  "lucide-react": {
+    "current": "1.55.0",
+    "latest": "1.92.0",
+    "wanted": "1.55.0",
+    "isDeprecated": false,
+    "dependencyType": "dependencies"
+  },
+  "next": {
+    "current": "16.4.6",
+    "latest": "16.5.2",
+    "wanted": "16.4.6",
+    "isDeprecated": false,
+    "dependencyType": "dependencies"
+  },
+  "playwright-core": {
+    "current": "1.64.0",
+    "latest": "1.66.0",
+    "wanted": "1.64.0",
+    "isDeprecated": false,
+    "dependencyType": "devDependencies"
+  },
+  "@types/node": {
+    "current": "20.19.43",
+    "latest": "26.6.12",
+    "wanted": "20.19.43",
+    "isDeprecated": false,
+    "dependencyType": "devDependencies"
+  },
+  "eslint": {
+    "current": "9.39.5",
+    "latest": "10.17.0",
+    "wanted": "9.39.5",
+    "isDeprecated": false,
+    "dependencyType": "devDependencies"
+  },
+  "typescript": {
+    "current": "5.9.3",
+    "latest": "7.0.2",
+    "wanted": "5.9.3",
+    "isDeprecated": false,
+    "dependencyType": "devDependencies"
+  },
+  "@types/three": {
+    "current": "0.180.0",
+    "latest": "0.187.0",
+    "wanted": "0.180.0",
+    "isDeprecated": false,
+    "dependencyType": "devDependencies"
+  },
+  "three": {
+    "current": "0.180.0",
+    "latest": "0.187.0",
+    "wanted": "0.180.0",
+    "isDeprecated": false,
+    "dependencyType": "dependencies"
+  }
+}
