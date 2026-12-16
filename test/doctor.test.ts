@@ -12,7 +12,7 @@ import { createFakeExec } from "./support/fake-exec.ts";
 import type { ExecCall, ScriptEntry } from "./support/fake-exec.ts";
 
 const KEY_VALUE = "sk-ant-secret-value-123456";
-const VORTEX_OUT = "Status  disabled   | ...\nVortex is off in the settings for this folder\n";
+const VORTEX_OUT = "Vortex\n\n  Status  disabled\n  Details            Vortex is off for this session.\nVortex is off in the settings for this folder\n";
 
 interface Overrides {
   pnpm?: Partial<ExecResult>;
@@ -81,7 +81,7 @@ test("all good: only vortex is a todo and the exit code is 0", async () => {
     ["node", "pnpm", "gh auth", "tirion", "vortex", "anthropic key", "sonarcloud", "clone"]
   );
   for (const item of checks) assert.equal(item.status, item.name === "vortex" ? "todo" : "ok", item.name);
-  assert.equal(byName(checks, "vortex").detail, "not connected: Vortex is off in the settings for this folder");
+  assert.equal(byName(checks, "vortex").detail, "not connected: Vortex is off for this session.");
   assert.equal(byName(checks, "node").detail, "v26.11.1");
   assert.equal(byName(checks, "clone").detail, "main at abc1234, clean");
   assert.equal(doctorExitCode(checks), 0);

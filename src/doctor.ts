@@ -65,11 +65,13 @@ async function checkTirion(cfg: Config, exec: Exec): Promise<DoctorCheck> {
 async function checkVortex(cfg: Config, exec: Exec): Promise<DoctorCheck> {
   const result = await exec.run(cfg.tirionBin, ["vortex", "status"]);
   if (result.code === 0) return check("vortex", "ok", "connected");
-  const lines = result.stdout
+  const lines = `${result.stdout}\n${result.stderr}`
     .split("\n")
     .map((line) => line.trim())
     .filter((line) => line !== "");
-  const line = lines.find((candidate) => candidate.startsWith("Vortex")) ?? lines[0] ?? `exit ${result.code}`;
+  const details = lines.map((candidate) => /^Details\s+(.+)$/.exec(candidate)?.[1]).find((value) => value !== undefined);
+  const line =
+    details ?? lines.find((candidate) => candidate.startsWith("Vortex is")) ?? lines[0] ?? `exit ${result.code}`;
   return check("vortex", "todo", `not connected: ${line}`);
 }
 
