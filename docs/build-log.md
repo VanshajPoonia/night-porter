@@ -25,6 +25,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T18 observe step (runs the five observers, writes observations-NN.json, builds the Foreman brief) | np-sonnet | sess_bbfdb50b5b26a74c | completed (success) | $0.3423 | not connected yet | none |
 | 2026-12-17 | T19 cli: doctor and the dry run round (Omega workflow with checkpoints) | np-sonnet | sess_e761c9de868143d6 | completed (success) | $0.4414 | not connected yet | none |
 | 2026-12-17 | T21 flake parser stops at the failing tests block (real node --test fixture) | np-sonnet | sess_df4d493f8a1d4b92 | completed (success) | $0.1225 | not connected yet | none. Fixture made by hand from a throwaway node --test suite (one pass, one fail) in a temp dir, temp path replaced. New tests failed on the old parser (fail: 2 where 1 is true) |
+| 2026-12-17 | T22 scrub the tool result saved in the checkpoint | np-haiku | sess_e23afc09f096bce5 | stopped (permission_fail): its test made a temp folder under the real home and the sandbox said no. The source change was finished | $0.0094 | not connected yet | `test/cli.test.ts`: the new test uses a temp folder as HOME (`os.homedir()` reads it) instead of the real home (by hand). It failed on the old `round.ts` and passes on the new one |
 
 ## Hand work outside Tirion sessions
 

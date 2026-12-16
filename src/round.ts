@@ -64,8 +64,8 @@ export async function runDryRound(options: DryRoundOptions): Promise<ObserveResu
         observers: options.observers,
         now: options.now
       });
-      // The tool result must be plain JSON, so the typed observations go through a JSON round trip.
-      return JSON.parse(JSON.stringify({ file: result.file, foremanBrief: result.foremanBrief, observations: result.observations })) as JsonObject;
+      // The tool result is saved in the checkpoint, so it is scrubbed as JSON text before parsing back.
+      return JSON.parse(scrubber.text(JSON.stringify({ file: result.file, foremanBrief: result.foremanBrief, observations: result.observations }))) as JsonObject;
     }
   });
 

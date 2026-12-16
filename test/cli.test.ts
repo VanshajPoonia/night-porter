@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { main } from "../src/cli.ts";
@@ -194,6 +194,35 @@ test("an observer that throws shows as unavailable and the exit is 0", async () 
     },
     { observers }
   );
+});
+
+test("the saved checkpoint holds no secret and no home path", async () => {
+  const observers = {
+    ...plainObservers(),
+    deps: async (): Promise<DepsObservation> => {
+      throw new Error(`reason with ${SECRET}`);
+    }
+  };
+  const tmp = mkdtempSync(join(tmpdir(), "night-porter-"));
+  const savedHome = process.env.HOME;
+  // os.homedir() reads HOME, so the temp folder stands in for the home folder.
+  process.env.HOME = tmp;
+  const fakeHome = homedir();
+  try {
+    const h = harness(tmp, { observers });
+    h.deps.env = { ...h.deps.env, SONAR_TOKEN: SECRET };
+    const result = await h.run(["round", "--night", NIGHT, "--dry-run"]);
+    assert.equal(result.code, 0, result.err);
+    const checkpoint = readFileSync(join(stateDir(h), "round-01", "checkpoint.json"), "utf8");
+    assert.ok(!checkpoint.includes(SECRET));
+    assert.ok(!checkpoint.includes(fakeHome));
+    assert.ok(checkpoint.includes("~"));
+    assert.ok(result.out.includes(`observations: ${join(stateDir(h), "observations-01.json")}\n`));
+  } finally {
+    if (savedHome === undefined) delete process.env.HOME;
+    else process.env.HOME = savedHome;
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });
 
 test("usage errors exit 2", async () => {
