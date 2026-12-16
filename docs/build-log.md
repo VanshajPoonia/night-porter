@@ -5,3 +5,4 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | date | task | model | session id | outcome | cost | Vortex | hand fixes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-17 | T01 Omega resume spike (S1) | np-sonnet | sess_dc769323430494c4 | completed (success) | $0.1836 | not connected yet | none |
+| 2026-12-17 | T02 Omega on the Anthropic key (S3) | np-sonnet | sess_6fcf9eedd8a70ddf | completed (success) | $0.1657 | not connected yet | tsconfig include scripts/ (by hand, before the run) |
