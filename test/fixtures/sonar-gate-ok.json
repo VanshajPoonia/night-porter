@@ -1,0 +1,114 @@
+{
+    "projectStatus": {
+        "status": "OK",
+        "conditions": [
+            {
+                "status": "OK",
+                "metricKey": "reliability_rating",
+                "comparator": "GT",
+                "errorThreshold": "2",
+                "actualValue": "1"
+            },
+            {
+                "status": "OK",
+                "metricKey": "security_rating",
+                "comparator": "GT",
+                "errorThreshold": "1",
+                "actualValue": "1"
+            },
+            {
+                "status": "OK",
+                "metricKey": "new_coverage",
+                "comparator": "LT",
+                "periodIndex": 1,
+                "errorThreshold": "80",
+                "actualValue": "96.5"
+            },
+            {
+                "status": "OK",
+                "metricKey": "new_duplicated_lines_density",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "3",
+                "actualValue": "0.0"
+            },
+            {
+                "status": "OK",
+                "metricKey": "new_sca_count_malware",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "0",
+                "actualValue": "0"
+            },
+            {
+                "status": "OK",
+                "metricKey": "new_sca_severity_licensing",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "19",
+                "actualValue": "0"
+            },
+            {
+                "status": "OK",
+                "metricKey": "new_sca_severity_vulnerability",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "14",
+                "actualValue": "10"
+            },
+            {
+                "status": "OK",
+                "metricKey": "new_security_hotspots_reviewed",
+                "comparator": "LT",
+                "periodIndex": 1,
+                "errorThreshold": "100",
+                "actualValue": "100.0"
+            },
+            {
+                "status": "OK",
+                "metricKey": "new_violations",
+                "comparator": "GT",
+                "periodIndex": 1,
+                "errorThreshold": "0",
+                "actualValue": "0"
+            },
+            {
+                "status": "OK",
+                "metricKey": "sca_count_malware",
+                "comparator": "GT",
+                "errorThreshold": "0",
+                "actualValue": "0"
+            },
+            {
+                "status": "OK",
+                "metricKey": "sca_severity_licensing",
+                "comparator": "GT",
+                "errorThreshold": "19",
+                "actualValue": "0"
+            },
+            {
+                "status": "OK",
+                "metricKey": "sca_severity_vulnerability",
+                "comparator": "GT",
+                "errorThreshold": "14",
+                "actualValue": "10"
+            },
+            {
+                "status": "OK",
+                "metricKey": "security_hotspots_reviewed",
+                "comparator": "LT",
+                "errorThreshold": "100",
+                "actualValue": "100.0"
+            }
+        ],
+        "periods": [
+            {
+                "index": 1,
+                "mode": "previous_version",
+                "date": "2026-01-08T00:28:41+0000",
+                "parameter": "4.2.6"
+            }
+        ],
+        "ignoredConditions": false
+    }
+}

@@ -1,0 +1,296 @@
+{
+  "total": 28,
+  "p": 1,
+  "ps": 3,
+  "paging": {
+    "pageIndex": 1,
+    "pageSize": 3,
+    "total": 28
+  },
+  "effortTotal": 283,
+  "debtTotal": 283,
+  "issues": [
+    {
+      "key": "AaKAVQ9-vQavg0F5fhG2",
+      "rule": "jssecurity:S8705",
+      "severity": "MAJOR",
+      "component": "VanshajPoonia_spool:scripts/readout.mjs",
+      "project": "VanshajPoonia_spool",
+      "line": 25,
+      "hash": "25bf78d3715a8239f7c0291b79d039b7",
+      "textRange": {
+        "startLine": 25,
+        "endLine": 25,
+        "startOffset": 14,
+        "endOffset": 26
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 25,
+                "endLine": 25,
+                "startOffset": 14,
+                "endOffset": 26
+              },
+              "msg": "Sink: this invocation is not safe; a malicious value can be used as argument"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 25,
+                "endLine": 25,
+                "startOffset": 48,
+                "endOffset": 52
+              },
+              "msg": "A malicious value was previously assigned to field \u2018path\u2019"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 24,
+                "endLine": 24,
+                "startOffset": 13,
+                "endOffset": 17
+              },
+              "msg": "A malicious value can be assigned to field \u2018path\u2019"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 29,
+                "endLine": 29,
+                "startOffset": 19,
+                "endOffset": 22
+              },
+              "msg": "Function call: Control is passed to this function, which is on the path to a security sink"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 29,
+                "endLine": 29,
+                "startOffset": 23,
+                "endOffset": 33
+              },
+              "msg": "This concatenation can propagate malicious content to the newly created string"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 29,
+                "endLine": 29,
+                "startOffset": 26,
+                "endOffset": 30
+              },
+              "msg": "A malicious value was previously assigned to field \u2018base\u2019"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 23,
+                "endLine": 23,
+                "startOffset": 6,
+                "endOffset": 10
+              },
+              "msg": "A malicious value can be assigned to field \u2018base\u2019"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 23,
+                "endLine": 23,
+                "startOffset": 13,
+                "endOffset": 58
+              },
+              "msg": "This concatenation can propagate malicious content to the newly created string"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 23,
+                "endLine": 23,
+                "startOffset": 41,
+                "endOffset": 44
+              },
+              "msg": "A malicious value was previously assigned to field \u2018env\u2019"
+            },
+            {
+              "component": "VanshajPoonia_spool:scripts/readout.mjs",
+              "textRange": {
+                "startLine": 6,
+                "endLine": 6,
+                "startOffset": 25,
+                "endOffset": 34
+              },
+              "msg": "Source: an llm can pass malicious data through command-line arguments"
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Command Argument Injection via faulty LLM-supplied CLI arguments",
+      "effort": "30min",
+      "debt": "30min",
+      "tags": [
+        "cwe"
+      ],
+      "creationDate": "2026-11-28T12:48:33+0000",
+      "updateDate": "2026-12-16T19:29:16+0000",
+      "type": "VULNERABILITY",
+      "organization": "vanshajpoonia",
+      "codeVariants": [],
+      "cleanCodeAttribute": "COMPLETE",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "SECURITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "projectName": "spool",
+      "internalTags": [],
+      "lastChangeAnalysisUuid": "a30bbad0-0d5c-47e5-ad8b-c16c407810b2",
+      "lastChangeSource": "ANALYSIS",
+      "producer": "SCANNER"
+    },
+    {
+      "key": "AaKAVQ8tvQavg0F5fhGe",
+      "rule": "typescript:S7727",
+      "severity": "MAJOR",
+      "component": "VanshajPoonia_spool:src/components/landing/Phone.tsx",
+      "project": "VanshajPoonia_spool",
+      "line": 219,
+      "hash": "e8b6ea217c3d1df22391ed3121c203c8",
+      "textRange": {
+        "startLine": 219,
+        "endLine": 219,
+        "startOffset": 41,
+        "endOffset": 46
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Do not pass function `strip` directly to `.map(\u2026)`.",
+      "effort": "5min",
+      "debt": "5min",
+      "tags": [
+        "array",
+        "callback",
+        "iterator",
+        "javascript",
+        "type-dependent"
+      ],
+      "creationDate": "2026-11-18T14:09:33+0000",
+      "updateDate": "2026-12-16T19:29:16+0000",
+      "type": "BUG",
+      "organization": "vanshajpoonia",
+      "codeVariants": [],
+      "cleanCodeAttribute": "CLEAR",
+      "cleanCodeAttributeCategory": "INTENTIONAL",
+      "impacts": [
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "HIGH"
+        },
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "HIGH"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "projectName": "spool",
+      "internalTags": [],
+      "lastChangeAnalysisUuid": "a30bbad0-0d5c-47e5-ad8b-c16c407810b2",
+      "lastChangeSource": "ANALYSIS",
+      "producer": "SCANNER"
+    },
+    {
+      "key": "AaKAVQ8tvQavg0F5fhGf",
+      "rule": "typescript:S6852",
+      "severity": "MAJOR",
+      "component": "VanshajPoonia_spool:src/components/landing/Phone.tsx",
+      "project": "VanshajPoonia_spool",
+      "line": 345,
+      "hash": "52d0ea7694d288c230a94dacda30315c",
+      "textRange": {
+        "startLine": 345,
+        "endLine": 345,
+        "startOffset": 8,
+        "endOffset": 118
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Elements with the 'tablist' interactive role must be focusable.",
+      "effort": "5min",
+      "debt": "5min",
+      "tags": [
+        "accessibility",
+        "react"
+      ],
+      "creationDate": "2026-11-18T14:09:33+0000",
+      "updateDate": "2026-12-16T19:29:16+0000",
+      "type": "CODE_SMELL",
+      "organization": "vanshajpoonia",
+      "codeVariants": [],
+      "cleanCodeAttribute": "CONVENTIONAL",
+      "cleanCodeAttributeCategory": "CONSISTENT",
+      "impacts": [
+        {
+          "softwareQuality": "RELIABILITY",
+          "severity": "MEDIUM"
+        },
+        {
+          "softwareQuality": "MAINTAINABILITY",
+          "severity": "LOW"
+        }
+      ],
+      "issueStatus": "OPEN",
+      "projectName": "spool",
+      "internalTags": [],
+      "lastChangeAnalysisUuid": "a30bbad0-0d5c-47e5-ad8b-c16c407810b2",
+      "lastChangeSource": "ANALYSIS",
+      "producer": "SCANNER"
+    }
+  ],
+  "components": [
+    {
+      "organization": "vanshajpoonia",
+      "key": "VanshajPoonia_spool:src/components/landing/Phone.tsx",
+      "uuid": "AaKAVQvDvQavg0F5fhDi",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "Phone.tsx",
+      "longName": "src/components/landing/Phone.tsx",
+      "path": "src/components/landing/Phone.tsx"
+    },
+    {
+      "organization": "vanshajpoonia",
+      "key": "VanshajPoonia_spool:scripts/readout.mjs",
+      "uuid": "AaKAVQvEvQavg0F5fhGX",
+      "enabled": true,
+      "qualifier": "FIL",
+      "name": "readout.mjs",
+      "longName": "scripts/readout.mjs",
+      "path": "scripts/readout.mjs"
+    },
+    {
+      "organization": "vanshajpoonia",
+      "key": "VanshajPoonia_spool",
+      "uuid": "AaKAVHM0Ap1GQ4qjsy-Y",
+      "enabled": true,
+      "qualifier": "TRK",
+      "name": "spool",
+      "longName": "spool"
+    }
+  ],
+  "organizations": [
+    {
+      "key": "vanshajpoonia",
+      "name": "Vanshaj Poonia"
+    }
+  ],
+  "facets": []
+}
