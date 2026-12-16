@@ -4,9 +4,52 @@ Night Porter looks after a repository overnight. A small team of Omega agents pl
 
 Built for the Night Shift hackathon (17 to 23 December 2026). The target repository is [Spool](https://github.com/VanshajPoonia/spool).
 
-## Status
+## What is built so far
 
-Day 1: repository created, spikes and skeleton in progress.
+Day 1 of the hackathon. The base is in place and the first parts of the engine exist:
+
+- `src/config.ts` and `config/target.json`: the target repo, limits and every path Night Porter uses.
+- `src/exec.ts`: runs commands with no shell and a timeout. Tests swap in a fake.
+- `src/scrub.ts`: masks secret values and the home path in anything written to disk.
+- `src/lock.ts`: one shift per machine, with stale lock takeover.
+- `src/runlog.ts`: the timestamped run log and the events file.
+- `src/checkpoint.ts`: saves each Omega checkpoint atomically and finds the one to resume.
+- `src/ledger.ts`: the night's spend, saved to disk, with a hard cap.
+- `config/tirion-night.toml`: the Tirion settings for night jobs (cost cap, deny rules, no secrets).
+- `.github/workflows/ci.yml` and `sonar-project.properties`: CI and the SonarQube scan.
+
+Three spikes are written up in [docs/spikes.md](docs/spikes.md): Tirion running headless, Omega resuming a killed workflow, and Omega calling a model inside a spend budget.
+
+Not built yet: the observers, the Foreman, Inspector and Clerk agents, the jobs that call Tirion, publishing and the morning report.
+
+## How to run the tests
+
+You need Node 24 or newer and pnpm 11.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm test        # node:test, no model calls and no network
+pnpm test:cov    # the same with coverage, writes coverage/lcov.info
+```
+
+Tests use scripted stand ins for models and for Tirion. Nothing in `test/` spends money.
+
+## Built with
+
+**Tirion is the main build tool.** Every file in `src/` and `test/` was written by a Tirion session, one session per task. The task specs are in [docs/tasks](docs/tasks) and every session is logged in [docs/build-log.md](docs/build-log.md) with its model, session id, outcome and cost. Tirion ran Claude Sonnet 5.5 for the core modules (lock, checkpoint, ledger) and Claude Haiku 5.5 for the small ones.
+
+**Claude Code** is the other AI tool. It wrote the task specs, read each diff before it was committed and ran the checks. It did not write the source files.
+
+Made by hand:
+
+- `package.json`, `pnpm-lock.yaml` (from pnpm), `tsconfig.json`, `.nvmrc`, `.gitignore`, `LICENSE` and this README.
+- `config/tirion-night.toml`, written after reading the Tirion settings docs.
+- `test/fixtures/tirion-result.json`, a real Tirion result with the home path replaced.
+- The two small hand fixes in the build log: `scripts/` added to the `tsconfig.json` include list, and `mkdir -p coverage` added to `test:cov` because Node does not create the folder.
+- The headers of `docs/build-log.md` and the text of `docs/spikes.md`.
+
+Vortex is not connected yet, so the build log says so in its Vortex column.
 
 ## License
 
