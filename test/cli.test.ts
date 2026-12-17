@@ -1,12 +1,14 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { main } from "../src/cli.ts";
 import type { CliDeps } from "../src/cli.ts";
-import { loadConfig } from "../src/config.ts";
+import { loadConfig, shiftLockPath } from "../src/config.ts";
 import type { Config } from "../src/config.ts";
+import { acquireLock } from "../src/lock.ts";
 import type { Observers } from "../src/observe/index.ts";
 import type { DepsObservation } from "../src/observe/deps.ts";
 import type { DocsDrift } from "../src/observe/docsDrift.ts";
@@ -302,5 +304,34 @@ test("an error outside observe is printed as error: with the secret masked", asy
     assert.equal(result.code, 1);
     assert.match(result.err, /^error: state failed \[secret\]\n$/);
     assert.ok(!result.err.includes(SECRET));
+  });
+});
+
+test("a dry run while the shift lock is held exits 3 and writes nothing", async () => {
+  await withHarness(async (h) => {
+    const held = acquireLock(shiftLockPath(h.cfg), { night: "other" });
+    try {
+      const blocked = await h.run(["round", "--night", NIGHT, "--dry-run"]);
+      assert.equal(blocked.code, 3);
+      assert.match(blocked.err, /^shift already running \(pid \d+ since .+\)\n$/);
+      assert.ok(!existsSync(stateDir(h)));
+    } finally {
+      held.release();
+    }
+    const result = await h.run(["round", "--night", NIGHT, "--dry-run"]);
+    assert.equal(result.code, 0, result.err);
+    assert.ok(!existsSync(shiftLockPath(h.cfg)));
+  });
+});
+
+test("a stale lock is taken over and the dry run logs it", async () => {
+  await withHarness(async (h) => {
+    const pid = spawnSync(process.execPath, ["-e", ""]).pid;
+    assert.ok(pid !== undefined);
+    writeFileSync(shiftLockPath(h.cfg), JSON.stringify({ pid, startedAt: new Date().toISOString(), night: "old" }));
+    const result = await h.run(["round", "--night", NIGHT, "--dry-run"]);
+    assert.equal(result.code, 0, result.err);
+    const log = readFileSync(join(stateDir(h), "run.log"), "utf8");
+    assert.ok(log.includes(`stale lock from pid ${pid}`));
   });
 });

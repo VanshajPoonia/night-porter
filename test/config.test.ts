@@ -4,7 +4,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { ConfigError, assertInsideClone, assertNightId, loadConfig, nightDir } from "../src/config.ts";
+import { ConfigError, assertInsideClone, assertNightId, loadConfig, nightDir, shiftLockPath } from "../src/config.ts";
 
 const realTargetPath = fileURLToPath(new URL("../config/target.json", import.meta.url));
 const realSettingsPath = fileURLToPath(new URL("../config/tirion-night.toml", import.meta.url));
@@ -122,6 +122,15 @@ test("nightDir puts the night under stateDir and rejects a bad night id", () => 
     const cfg = loadConfig({ env: { NP_HOME: dir } });
     assert.equal(nightDir(cfg, "2026-12-18-dry"), join(dir, "state", "2026-12-18-dry"));
     assert.throws(() => nightDir(cfg, "../x"), ConfigError);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("shiftLockPath is one file directly under NP_HOME", () => {
+  const dir = mkdtempSync(join(tmpdir(), "night-porter-"));
+  try {
+    assert.equal(shiftLockPath(loadConfig({ env: { NP_HOME: dir } })), join(dir, "shift.lock"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

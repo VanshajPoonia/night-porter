@@ -4,6 +4,7 @@ import { assertNightId, loadConfig } from "./config.ts";
 import type { Config } from "./config.ts";
 import { createExec } from "./exec.ts";
 import type { Exec } from "./exec.ts";
+import { LOCK_HELD_EXIT_CODE, LockHeldError } from "./lock.ts";
 import type { Observers } from "./observe/index.ts";
 import { runDryRound } from "./round.ts";
 import { createScrubber } from "./scrub.ts";
@@ -32,6 +33,7 @@ commands:
   doctor                                   check the tools, keys and the clone
   round --night <id> --dry-run [--round <n>] [--json]
                                            observe and print, publish nothing
+                                           exit 3 when a shift already holds the lock
   shift, report, status, launch, verify-log   not built yet
 `;
 
@@ -132,6 +134,10 @@ export async function main(argv: string[], io: CliIo, deps: CliDeps = {}): Promi
     if (error instanceof UsageError) {
       io.err(`${scrubber.text(error.message)}\n`);
       return USAGE_EXIT_CODE;
+    }
+    if (error instanceof LockHeldError) {
+      io.err(`${scrubber.text(error.message)}\n`);
+      return LOCK_HELD_EXIT_CODE;
     }
     io.err(`error: ${scrubber.text(messageOf(error))}\n`);
     return 1;

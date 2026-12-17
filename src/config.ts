@@ -69,6 +69,11 @@ export function nightDir(cfg: Config, night: string): string {
   return join(cfg.stateDir, assertNightId(night));
 }
 
+// One lock per machine: it guards the clone, which every night shares.
+export function shiftLockPath(cfg: Config): string {
+  return join(cfg.npHome, "shift.lock");
+}
+
 export function assertInsideClone(cfg: Config, path: string): string {
   const resolved = resolve(path);
   const rel = relative(resolve(cfg.cloneDir), resolved);
