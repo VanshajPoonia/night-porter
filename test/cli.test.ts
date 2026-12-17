@@ -237,8 +237,9 @@ test("usage errors exit 2", async () => {
     assert.match(unknown.err, /unknown command bogus/);
     assert.match(unknown.err, /usage:/);
     const noDry = await h.run(["round", "--night", NIGHT]);
-    assert.equal(noDry.code, 2);
-    assert.match(noDry.err, /round: only --dry-run is built so far/);
+    assert.equal(noDry.code, 1);
+    assert.match(noDry.err, /not a git clone/);
+    assert.doesNotMatch(noDry.err, /only --dry-run is built so far/);
     const noNight = await h.run(["round", "--dry-run"]);
     assert.equal(noNight.code, 2);
     const badNight = await h.run(["round", "--night", "nope", "--dry-run"]);

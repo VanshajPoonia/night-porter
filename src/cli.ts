@@ -1,13 +1,24 @@
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { doctorExitCode, formatDoctor, runDoctor } from "./doctor.ts";
-import { assertNightId, loadConfig } from "./config.ts";
+import { findResumable } from "./checkpoint.ts";
+import { assertNightId, loadConfig, nightDir, runDir, shiftLockPath } from "./config.ts";
 import type { Config } from "./config.ts";
 import { createExec } from "./exec.ts";
 import type { Exec } from "./exec.ts";
-import { LOCK_HELD_EXIT_CODE, LockHeldError } from "./lock.ts";
+import { prepareNightBranch } from "./jobs/clone.ts";
+import { NightLedger } from "./ledger.ts";
+import { LOCK_HELD_EXIT_CODE, LockHeldError, acquireLock } from "./lock.ts";
 import type { Observers } from "./observe/index.ts";
+import { createNightModel } from "./omega/models.ts";
+import { roundDoneLine, runRound } from "./omega/round.ts";
+import type { RoundContext } from "./omega/round.ts";
+import { createTirionRunner } from "./omega/tirion.ts";
+import type { TirionRunner } from "./omega/tirion.ts";
 import { runDryRound } from "./round.ts";
+import { createRunLog } from "./runlog.ts";
 import { createScrubber } from "./scrub.ts";
+import type { ModelProvider } from "@future-agi/omega-core";
 
 export { runDryRound } from "./round.ts";
 
@@ -25,12 +36,15 @@ export interface CliDeps {
   observers?: Partial<Observers>;
   flakyRuns?: number;
   now?: () => Date;
+  model?: ModelProvider;
+  tirion?: TirionRunner;
 }
 
 const USAGE = `usage: node src/cli.ts <command> [options]
 
 commands:
   doctor                                   check the tools, keys and the clone
+  round --night <id> [--round <n>]   one full round: plan, jobs, publish (a -dry night never publishes)
   round --night <id> --dry-run [--round <n>] [--json]
                                            observe and print, publish nothing
                                            exit 3 when a shift already holds the lock
@@ -52,6 +66,35 @@ function parseRoundFlag(value: string | undefined): number | undefined {
   return Number(value);
 }
 
+function newRoundContext(deps: CliDeps, cfg: Config, night: string, env: Record<string, string | undefined>): RoundContext {
+  const scrubber = createScrubber({ env });
+  const dir = nightDir(cfg, night);
+  const exec = deps.exec ?? createExec();
+  const ledger = NightLedger.open(join(dir, "ledger.json"), { capUsd: cfg.target.limits.nightCapUsd, night });
+  const model = deps.model ?? createNightModel({ ledger, label: "round", apiKey: env[cfg.tirionKeyEnv] });
+  const tirion = deps.tirion ?? createTirionRunner({ cfg, nightDirPath: dir, scrubber });
+  const log = createRunLog({ dir: runDir(cfg, night), scrubber, now: deps.now });
+  const { fetch, flakyRuns, observers, now } = deps;
+  return { cfg, night, exec, env, scrubber, log, ledger, model, tirion, observers, fetch, flakyRuns: flakyRuns ?? 3, now };
+}
+
+// The clone is prepared before any model exists, so a broken clone fails before any spend.
+async function fullRound(night: string, round: number | undefined, io: CliIo, deps: CliDeps, cfg: Config, env: Record<string, string | undefined>): Promise<number> {
+  const lock = acquireLock(shiftLockPath(cfg), { night });
+  try {
+    const exec = deps.exec ?? createExec();
+    await prepareNightBranch({ cfg, exec, env }, night, deps.now);
+    const ctx = newRoundContext({ ...deps, exec }, cfg, night, env);
+    const resumable = findResumable(nightDir(cfg, night), night);
+    const outcome = await runRound(ctx, { round, resume: resumable?.saved });
+    io.out(`round ${outcome.round} ${outcome.status}\n`);
+    if (outcome.record !== null) io.out(`${ctx.scrubber.text(roundDoneLine(outcome.record))}\n`);
+    return outcome.status === "succeeded" ? 0 : 1;
+  } finally {
+    lock.release();
+  }
+}
+
 async function roundCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Config, env: Record<string, string | undefined>): Promise<number> {
   let values: { night?: string; "dry-run"?: boolean; round?: string; json?: boolean };
   try {
@@ -69,10 +112,6 @@ async function roundCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Confi
   } catch (error) {
     throw new UsageError(messageOf(error));
   }
-  if (values["dry-run"] !== true) {
-    io.err("round: only --dry-run is built so far\n");
-    return USAGE_EXIT_CODE;
-  }
   if (values.night === undefined) throw new UsageError("round needs --night <id>");
   try {
     assertNightId(values.night);
@@ -80,6 +119,7 @@ async function roundCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Confi
     throw new UsageError(messageOf(error));
   }
   const round = parseRoundFlag(values.round);
+  if (values["dry-run"] !== true) return fullRound(values.night, round, io, deps, cfg, env);
   await runDryRound({
     cfg,
     night: values.night,

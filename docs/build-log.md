@@ -46,6 +46,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T37 dependency bump jobs with one Tirion repair, and the spend cap across a resume | np-sonnet | sess_626c963be6ddcb2a | completed (success) | $0.4066 | not connected yet | none |
 | 2026-12-17 | T38 Foreman, Inspector and Clerk specs, their parsers and the night model with the ledger | np-haiku | sess_2d135cb926dd15c2 | completed (success) | $0.0349 | not connected yet | none |
 | 2026-12-17 | T39 publish with assertAllowed, lease pushes, the push cap and one draft PR | np-sonnet | sess_8006470260fca0f1 | completed (success) | $0.5062 | not connected yet | none |
+| 2026-12-17 | T40 the round workflow with the vet step and the full round command | np-sonnet | sess_e27911a321458a36 | completed (success) | $0.9090 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 
