@@ -69,3 +69,4 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | `docs/spikes.md`, `README.md` | CI status line corrected (green on ec967c2, Sonar skipped), exit check rerun after T22 with the home path and PID replaced, and the Built with section made to match the commits |
 | 2026-12-17 | `test/fixtures/observations-spool.json` | the observations of the dry round on the real clone at 6ccc84c after T47 (`round --night 2026-12-18-dry --dry-run`), checked for no home path and no key |
 | 2026-12-17 | `test/fixtures/tirion-result-fail.json` | the real result of the T22 run (exit 1, `permission_fail`, 9383 micros) with the home path replaced by `~` |
+| 2026-12-17 | `scripts/np.sh`, `.gitignore` | five line wrapper that loads the key file into one `node src/cli.ts` process, and `runs/*-dry/` ignored so rehearsal logs are never committed |
