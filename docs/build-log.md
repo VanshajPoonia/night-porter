@@ -53,6 +53,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T41 plug test: SIGKILL during job_2, then resume | np-sonnet | sess_e91b8023d2b16dd8 | completed (success) | $0.3261 | not connected yet | none (run three more times alone: pass, 5 to 7 s) |
 | 2026-12-18 | T43 report v1: facts, render and the `report` command | np-sonnet | sess_a7e3b7de4aaabe90 | completed (success) | $0.6153 | not connected yet | none |
 | 2026-12-18 | T44 the Clerk and the handover workflow | np-sonnet | sess_63e7adc974c71efa | completed (success) | $0.8421 | not connected yet | `report` run by hand logs to `state/<night>/report/`, not the public run log, so a morning rebuild can't add a late line that verify-log reads as a gap (test added first) |
+| 2026-12-18 | T45 the `night` loop and `launch` | np-sonnet | sess_61ce528f2f186252 | completed (success) | $0.4286 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 

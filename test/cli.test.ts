@@ -257,7 +257,7 @@ test("usage errors exit 2", async () => {
 
 test("commands that are not built yet exit 2", async () => {
   await withHarness(async (h) => {
-    for (const name of ["shift", "status", "launch"]) {
+    for (const name of ["status"]) {
       const result = await h.run([name]);
       assert.equal(result.code, 2, name);
       assert.match(result.err, new RegExp(`${name}: not built yet`));

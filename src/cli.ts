@@ -18,6 +18,9 @@ import type { TirionRunner } from "./omega/tirion.ts";
 import { runDryRound } from "./round.ts";
 import { createRunLog } from "./runlog.ts";
 import { runHandover } from "./omega/handover.ts";
+import { launchNight } from "./launch.ts";
+import { realNightDeps, runNight } from "./night.ts";
+import { fileURLToPath } from "node:url";
 import { createScrubber } from "./scrub.ts";
 import { formatVerdict, verifyLog } from "./verifyLog.ts";
 import { readFileSync } from "node:fs";
@@ -53,11 +56,15 @@ commands:
                                            exit 3 when a shift already holds the lock
   verify-log <run.log>                     check the log spans 6 h with no gap over 25 min
   report --night <id> [--no-clerk]         write runs/<night>/report.md; the Clerk writes the prose unless --no-clerk
-  shift, status, launch                    not built yet
+  night --night <id> --hours <h>           the shift loop in the foreground
+  launch --night <id> --hours <h>          start the shift in the background, kept awake
+  status                                   not built yet
 `;
 
 const USAGE_EXIT_CODE = 2;
-const NOT_BUILT = ["shift", "status", "launch"];
+const NOT_BUILT = ["status"];
+const MIN_HOURS = 0.25;
+const MAX_HOURS = 9;
 
 class UsageError extends Error {}
 
@@ -148,6 +155,38 @@ async function reportCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Conf
   return 0;
 }
 
+function parseHours(value: string | undefined): number {
+  const hours = value !== undefined && /^\d+(\.\d+)?$/.test(value) ? Number(value) : Number.NaN;
+  if (!(hours >= MIN_HOURS && hours <= MAX_HOURS)) throw new UsageError(`--hours must be a number from ${MIN_HOURS} to ${MAX_HOURS}, got ${JSON.stringify(value)}`);
+  return hours;
+}
+
+// Both shift commands take the same flags and need the Anthropic key before anything starts.
+function parseShiftArgs(args: string[], command: string, cfg: Config, env: Record<string, string | undefined>): { night: string; hours: number } {
+  let values: { night?: string; hours?: string };
+  try {
+    values = parseArgs({ args, options: { night: { type: "string" }, hours: { type: "string" } }, allowPositionals: false, strict: true }).values;
+  } catch (error) {
+    throw new UsageError(messageOf(error));
+  }
+  const night = requireNight(values.night, command);
+  const hours = parseHours(values.hours);
+  if (!env[cfg.tirionKeyEnv]) throw new Error(`${cfg.tirionKeyEnv} is not set`);
+  return { night, hours };
+}
+
+async function nightCommand(args: string[], deps: CliDeps, cfg: Config, env: Record<string, string | undefined>): Promise<number> {
+  const { night, hours } = parseShiftArgs(args, "night", cfg, env);
+  const base = { cfg, night, hours, env, scrubber: createScrubber({ env }) };
+  return runNight(base, realNightDeps(base, deps.exec ?? createExec()));
+}
+
+function launchCommand(args: string[], io: CliIo, cfg: Config, env: Record<string, string | undefined>): number {
+  const { night, hours } = parseShiftArgs(args, "launch", cfg, env);
+  launchNight({ cfg, night, hours, cliPath: fileURLToPath(import.meta.url), env, out: io.out });
+  return 0;
+}
+
 async function roundCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Config, env: Record<string, string | undefined>): Promise<number> {
   let values: { night?: string; "dry-run"?: boolean; round?: string; json?: boolean };
   try {
@@ -202,7 +241,7 @@ export async function main(argv: string[], io: CliIo, deps: CliDeps = {}): Promi
       return USAGE_EXIT_CODE;
     }
     if (command === "verify-log") return verifyLogCommand(rest, io);
-    if (command !== "doctor" && command !== "round" && command !== "report") {
+    if (command !== "doctor" && command !== "round" && command !== "report" && command !== "night" && command !== "launch") {
       io.err(`unknown command ${command}\n${USAGE}`);
       return USAGE_EXIT_CODE;
     }
@@ -219,6 +258,8 @@ export async function main(argv: string[], io: CliIo, deps: CliDeps = {}): Promi
       return doctorExitCode(checks);
     }
     if (command === "report") return await reportCommand(rest, io, deps, cfg, env);
+    if (command === "night") return await nightCommand(rest, deps, cfg, env);
+    if (command === "launch") return launchCommand(rest, io, cfg, env);
     return await roundCommand(rest, io, deps, cfg, env);
   } catch (error) {
     if (error instanceof UsageError) {
