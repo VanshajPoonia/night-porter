@@ -18,7 +18,7 @@ import type { TirionRunner } from "./omega/tirion.ts";
 import { runDryRound } from "./round.ts";
 import { createRunLog } from "./runlog.ts";
 import { runHandover } from "./omega/handover.ts";
-import { launchNight } from "./launch.ts";
+import { MAX_HOURS, MIN_HOURS, launchNight } from "./launch.ts";
 import { realNightDeps, runNight } from "./night.ts";
 import { fileURLToPath } from "node:url";
 import { createScrubber } from "./scrub.ts";
@@ -63,8 +63,6 @@ commands:
 
 const USAGE_EXIT_CODE = 2;
 const NOT_BUILT = ["status"];
-const MIN_HOURS = 0.25;
-const MAX_HOURS = 9;
 
 class UsageError extends Error {}
 

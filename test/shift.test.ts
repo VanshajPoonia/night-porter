@@ -264,6 +264,26 @@ test("launch starts a detached night and caffeinate", () => {
   }
 });
 
+test("launch refuses a bad night id or hours before it spawns anything", () => {
+  const tmp = mkdtempSync(join(tmpdir(), "night-porter-"));
+  try {
+    const cfg = loadConfig({ env: { NP_HOME: join(tmp, "home"), NP_RUNS_DIR: join(tmp, "runs") } });
+    let spawned = 0;
+    const fake = (() => {
+      spawned += 1;
+      return { pid: 4242, unref() {} };
+    }) as unknown as typeof import("node:child_process").spawn;
+    const launch = (night: string, hours: number): number => launchNight({ cfg, night, hours, cliPath: "/x/cli.ts", env: {}, spawn: fake, out: () => {} });
+    assert.throws(() => launch("2026-12-18 --hours 99", 7), /night id/);
+    assert.throws(() => launch("2026-12-18", Number.NaN), /hours/);
+    assert.throws(() => launch("2026-12-18", 7.5 * 2), /hours/);
+    assert.equal(spawned, 0);
+    assert.equal(launch(`${NIGHT}-dry`, 0.75), 4242);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 async function runCli(argv: string[], env: Record<string, string | undefined>): Promise<{ code: number; err: string }> {
   let err = "";
   const cfg = loadConfig({ env });
