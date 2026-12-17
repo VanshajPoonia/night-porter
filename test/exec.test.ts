@@ -56,10 +56,11 @@ test("createExec writes input to stdin and closes it", async () => {
 
 test("createExec kills a timed-out child and reports code 124", async () => {
   const script = "process.stdout.write(String(process.pid)); setTimeout(() => {}, 30000)";
-  const result = await createExec().run(node, ["-e", script], { timeoutMs: 300 });
+  const result = await createExec().run(node, ["-e", script], { timeoutMs: 3000 });
   assert.equal(result.timedOut, true);
   assert.equal(result.code, 124);
   const pid = Number(result.stdout);
+  assert.ok(Number.isInteger(pid) && pid > 0, `child printed no pid: ${JSON.stringify(result.stdout)}`);
   assert.throws(() => process.kill(pid, 0), (error: unknown) => (error as NodeJS.ErrnoException).code === "ESRCH");
 });
 
