@@ -8,16 +8,19 @@ import type { CheckResult, DiffStat, JobRecord, JobStatus, NightInfo, TirionSumm
 import { formatUsd } from "../ledger.ts";
 import type { NightLedger } from "../ledger.ts";
 import { summarizeOutcome } from "../omega/tirion.ts";
-import type { TirionRunner } from "../omega/tirion.ts";
+import type { TirionOutcome, TirionRunner } from "../omega/tirion.ts";
 import type { RunLog } from "../runlog.ts";
+import type { DepBump } from "../observe/deps.ts";
 import type { Scrubber } from "../scrub.ts";
 import { readJsonFile } from "../statefiles.ts";
-import { taskText } from "./candidates.ts";
+import { repairTaskText, taskText } from "./candidates.ts";
 import type { Candidate } from "./candidates.ts";
-import { checkEnv, commitMessage, commitStaged, findJobCommit, resetClone, stageAll } from "./clone.ts";
+import { checkEnv, commitMessage, commitStaged, findJobCommit, installDeps, resetClone, stageAll } from "./clone.ts";
 import type { CloneOptions } from "./clone.ts";
+import { applyBumps } from "./depBump.ts";
 import { checkDiffLimits, diffStat } from "./limits.ts";
 import { firstRed, runChecks } from "./verify.ts";
+import type { CheckName } from "./verify.ts";
 
 export interface JobContext {
   cfg: Config;
@@ -83,6 +86,7 @@ class JobFailure extends Error {
 }
 
 const SLOT_COUNT = 3;
+const DEP_CHECKS: readonly CheckName[] = ["lint", "typecheck", "test", "build"];
 const DONE_STATUSES: readonly JobStatus[] = ["committed", "failed", "skipped", "dropped"];
 const SHORT_SHA = 7;
 const FINAL_TEXT_BRIEF = 400;
@@ -163,33 +167,69 @@ function skipForSpend(s: Slot): JobRecord | null {
   return writeRecord(s, "skipped", { reason });
 }
 
-async function tirionStep(s: Slot, work: Work): Promise<void> {
+async function runTirion(s: Slot, work: Work, label: string, task: string): Promise<TirionOutcome> {
   const { ctx, job } = s;
-  const outcome = await ctx.tirion.run({
-    jobId: job.id,
-    label: `round ${ctx.round} job_${s.slot} ${job.kind}`,
-    task: taskText(job)
-  });
+  const outcome = await ctx.tirion.run({ jobId: job.id, label, task });
   for (const spend of outcome.spends) ctx.ledger.record(spend);
   work.tirion = summarizeOutcome(outcome);
   const cost = work.tirion.micros === null ? "unknown" : formatUsd(work.tirion.micros);
   say(s, `tirion session ${outcome.sessionId ?? "unknown"} ended: ${outcome.status}, cost ${cost}`);
+  return outcome;
+}
+
+async function tirionStep(s: Slot, work: Work): Promise<void> {
+  const label = `round ${s.ctx.round} job_${s.slot} ${s.job.kind}`;
+  const outcome = await runTirion(s, work, label, taskText(s.job));
   if (outcome.status === "ok") return;
   const tail = outcome.stderrTail.trim();
   const base = `Tirion ${outcome.status} (exit ${outcome.exitCode}, ${outcome.classification ?? "no result"})`;
   throw new JobFailure(tail === "" ? base : `${base}: ${tail}`);
 }
 
+function depBumps(job: PlannedJob): DepBump[] {
+  return job.inputs.kind === "dep-bump" ? job.inputs.bumps : [];
+}
+
+async function depWorkStep(s: Slot, work: Work): Promise<void> {
+  applyBumps(s.ctx.cfg.cloneDir, depBumps(s.job));
+  try {
+    await installDeps(s.opts, false);
+  } catch (error) {
+    work.checks = [{ name: "install", status: "red", code: -1, ms: 0, tail: reasonOf(error) }];
+    throw new JobFailure("pnpm install failed");
+  }
+}
+
 async function workStep(s: Slot, work: Work): Promise<void> {
-  if (s.job.kind === "dep-bump") throw new JobFailure("dep-bump is not built yet");
+  if (s.job.kind === "dep-bump") return depWorkStep(s, work);
   if (s.job.kind === "pr-repair") throw new JobFailure("pr-repair is not built yet");
   await tirionStep(s, work);
 }
 
-async function checkStep(s: Slot, work: Work): Promise<void> {
+async function runNamedChecks(s: Slot, work: Work, names: readonly CheckName[]): Promise<CheckResult | null> {
   const { cfg, exec, env } = s.ctx;
-  work.checks = await runChecks(exec, { cfg, names: ["lint", "typecheck", "test"], env: checkEnv(env ?? process.env) });
-  const red = firstRed(work.checks);
+  work.checks = await runChecks(exec, { cfg, names, env: checkEnv(env ?? process.env) });
+  return firstRed(work.checks);
+}
+
+// A red check after a bump gets one Tirion repair when the night's spend allows it.
+async function depCheckStep(s: Slot, work: Work): Promise<void> {
+  const { ctx } = s;
+  const first = await runNamedChecks(s, work, DEP_CHECKS);
+  if (first === null) return;
+  const cap = ctx.cfg.target.limits.tirionCapUsd;
+  const redMessage = `check ${first.name} is red after the bump`;
+  if (!ctx.ledger.canAfford(cap, cap)) throw new JobFailure(redMessage);
+  const label = `round ${ctx.round} job_${s.slot} dep-bump repair`;
+  const outcome = await runTirion(s, work, label, repairTaskText(s.job, first));
+  if (outcome.status !== "ok") throw new JobFailure(`${redMessage}, and Tirion could not fix it (${outcome.status})`);
+  const again = await runNamedChecks(s, work, DEP_CHECKS);
+  if (again !== null) throw new JobFailure(`check ${again.name} is red after the bump`);
+}
+
+async function checkStep(s: Slot, work: Work): Promise<void> {
+  if (s.job.kind === "dep-bump") return depCheckStep(s, work);
+  const red = await runNamedChecks(s, work, ["lint", "typecheck", "test"]);
   if (red !== null) throw new JobFailure(`check ${red.name} is red`);
 }
 
@@ -202,13 +242,19 @@ async function diffStep(s: Slot, work: Work): Promise<DiffStat> {
   return work.diff;
 }
 
+function bumpLines(job: PlannedJob): string[] {
+  const bumps = depBumps(job);
+  if (bumps.length === 0) return [];
+  return [`Bumps: ${bumps.map((bump) => `${bump.name} ${bump.from} to ${bump.to}`).join(", ")}`];
+}
+
 async function commitStep(s: Slot, work: Work, diff: DiffStat): Promise<JobRecord> {
   const { ctx, job } = s;
   const checksLine = `Checks: ${work.checks.map((check) => `${check.name} ${check.status}`).join(", ")}`;
   const message = commitMessage({
     title: job.title,
     id: job.id,
-    lines: [checksLine, `Made by Night Porter, night ${ctx.night} round ${ctx.round}.`]
+    lines: [...bumpLines(job), checksLine, `Made by Night Porter, night ${ctx.night} round ${ctx.round}.`]
   });
   const sha = await commitStaged(s.opts, message, ctx.identity);
   writeTip(s.dir, sha);

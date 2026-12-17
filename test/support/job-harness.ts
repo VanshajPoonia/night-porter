@@ -13,6 +13,7 @@ import type { JobContext, PlannedJob, RoundPlan } from "../../src/jobs/runJob.ts
 import type { CheckName } from "../../src/jobs/verify.ts";
 import { readTip } from "../../src/journal.ts";
 import { NightLedger, tirionSpend } from "../../src/ledger.ts";
+import type { DepBump } from "../../src/observe/deps.ts";
 import type { TirionOutcome, TirionRunInput, TirionRunner } from "../../src/omega/tirion.ts";
 import { createRunLog } from "../../src/runlog.ts";
 import type { RunLog } from "../../src/runlog.ts";
@@ -188,6 +189,25 @@ export function docsCandidate(routes: string[] = ["/board/plan"]): PlannedJob {
     subjects: routes,
     usesTirion: true,
     inputs: { kind: "docs-drift", routes: routes.map((route) => ({ route, source: "src/app/board/plan/page.tsx" })) },
+    why: null
+  };
+}
+
+export function depBump(name: string, from: string, to: string, dependencyType = "dependencies", style: DepBump["style"] = "exact"): DepBump {
+  const specifier = style === "caret" ? `^${to}` : to;
+  return { name, from, to, specifier, style, dependencyType, group: null };
+}
+
+export function depCandidate(bumps: DepBump[]): PlannedJob {
+  const subjects = bumps.map((bump) => `${bump.name}@${bump.to}`);
+  return {
+    id: `dep-bump/${subjects.join("+")}`,
+    kind: "dep-bump",
+    title: `Bump ${bumps.map((bump) => bump.name).join(", ")}`,
+    summary: bumps.map((bump) => `${bump.name} ${bump.from} to ${bump.to}`).join(", "),
+    subjects,
+    usesTirion: false,
+    inputs: { kind: "dep-bump", bumps },
     why: null
   };
 }

@@ -43,6 +43,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T49 the git fixture commits with its own identity (CI runner has none) | np-haiku | sess_f94f080d6367c818 | completed (success) | $0.0068 | not connected yet | task file written by hand from CI run 49992695409 (`empty ident name` in the seed commit) |
 | 2026-12-17 | T35 candidate jobs with stable ids and the Tirion task text | np-sonnet | sess_b424507caebd4cb7 | completed (success) | $0.2827 | not connected yet | none |
 | 2026-12-17 | T36 run_job for docs and SonarQube jobs, with the job test harness | np-sonnet | sess_14451fdd60f2d677 | completed (success) | $0.4744 | not connected yet | none |
+| 2026-12-17 | T37 dependency bump jobs with one Tirion repair, and the spend cap across a resume | np-sonnet | sess_626c963be6ddcb2a | completed (success) | $0.4066 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 

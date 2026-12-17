@@ -5,7 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { runJob } from "../src/jobs/runJob.ts";
 import { formatUsd, NightLedger, omegaSpend, tirionSpend } from "../src/ledger.ts";
+import { createJobHarness, docsCandidate } from "./support/job-harness.ts";
 
 const CHILD = fileURLToPath(new URL("./support/ledger-child.ts", import.meta.url));
 const FIXTURE = fileURLToPath(new URL("./fixtures/tirion-result.json", import.meta.url));
@@ -87,6 +89,54 @@ test(
     assert.equal(ledger.canAfford(0.6), false);
   })
 );
+
+async function killAfterRecorded(path: string): Promise<void> {
+  const child = spawn(process.execPath, [CHILD, path, NIGHT, "2", "1.5"], { stdio: ["ignore", "pipe", "inherit"] });
+  const exited = new Promise<NodeJS.Signals | null>((resolve, reject) => {
+    child.on("error", reject);
+    child.on("close", (_code, signal) => resolve(signal));
+  });
+  await new Promise<void>((resolve, reject) => {
+    let out = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      out += chunk;
+      if (out.includes("recorded")) resolve();
+    });
+    void exited.then(() => reject(new Error(`child exited early: ${out}`)));
+  });
+  child.kill("SIGKILL");
+  assert.equal(await exited, "SIGKILL");
+}
+
+function capTo(usd: number): (json: Record<string, unknown>) => void {
+  return (json) => {
+    json.limits = { ...(json.limits as Record<string, unknown>), tirionCapUsd: usd };
+  };
+}
+
+test("spend survives a kill and the next job sees what is left", async () => {
+  const tight = await createJobHarness({ night: NIGHT, editTarget: capTo(0.6) });
+  const enough = await createJobHarness({ night: NIGHT, editTarget: capTo(0.5) });
+  try {
+    for (const h of [tight, enough]) {
+      await killAfterRecorded(join(h.dir, "ledger.json"));
+      h.writePlan(1, [docsCandidate()]);
+    }
+    const reopened = NightLedger.open(join(tight.dir, "ledger.json"), { capUsd: 2, night: NIGHT });
+    assert.equal(reopened.remainingMicros(), 500_000);
+    const skipped = await runJob({ ...tight.ctx(), ledger: reopened }, 1);
+    assert.equal(skipped.status, "skipped");
+    assert.ok(skipped.reason?.startsWith("night spend cap: $0.5000 left"));
+    assert.equal(tight.tirion.inputs.length, 0);
+    const again = NightLedger.open(join(enough.dir, "ledger.json"), { capUsd: 2, night: NIGHT });
+    await runJob({ ...enough.ctx(), ledger: again }, 1);
+    assert.equal(enough.tirion.inputs.length, 1);
+  } finally {
+    tight.cleanup();
+    enough.cleanup();
+  }
+});
 
 test(
   "saves are atomic and a leftover tmp file is ignored",
