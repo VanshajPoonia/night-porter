@@ -30,6 +30,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T24 the SonarQube filter asks for blocker impact too | np-haiku | sess_969d2ed8a439c8c1 | completed (success) | $0.0109 | not connected yet | none |
 | 2026-12-17 | T25 a prerelease current version is held for a person | np-haiku | sess_a31bee5063bcba42 | completed (success) | $0.0047 | not connected yet | none |
 | 2026-12-17 | T26 docs drift ignore list in target.json and a route to page file map | np-haiku | sess_805a49a8e4c231c7 | completed (success) | $0.0142 | not connected yet | none |
+| 2026-12-17 | T27 the doctor test reads the real vortex status output | np-haiku | sess_1f2de9b28727e93d | completed (success) | $0.0088 | not connected yet | the two vortex fixtures were saved by hand from `tirion vortex status` (exit 1) before the run |
 
 ## Hand work outside Tirion sessions
 

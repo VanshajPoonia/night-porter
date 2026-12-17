@@ -1,0 +1,2 @@
+Vortex is off in the settings for this folder
+  next: set it up with `tirion vortex setup --server <URL> --project <KEY>`

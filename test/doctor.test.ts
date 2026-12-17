@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -12,7 +12,8 @@ import { createFakeExec } from "./support/fake-exec.ts";
 import type { ExecCall, ScriptEntry } from "./support/fake-exec.ts";
 
 const KEY_VALUE = "fake-anthropic-key-123456";
-const VORTEX_OUT = "Vortex\n\n  Status  disabled\n  Details            Vortex is off for this session.\nVortex is off in the settings for this folder\n";
+const VORTEX_STDOUT = readFileSync(new URL("./fixtures/vortex-status-stdout.txt", import.meta.url), "utf8");
+const VORTEX_STDERR = readFileSync(new URL("./fixtures/vortex-status-stderr.txt", import.meta.url), "utf8");
 
 interface Overrides {
   pnpm?: Partial<ExecResult>;
@@ -41,7 +42,7 @@ function script(cfg: Config, o: Overrides): ScriptEntry[] {
     { match: (cmd, args) => cmd === cfg.tirionBin && args[0] === "--version", result: { stdout: "tirion 0.9.1\n", ...o.tirion } },
     {
       match: (cmd, args) => cmd === cfg.tirionBin && args[0] === "vortex",
-      result: { code: 1, stdout: VORTEX_OUT, ...o.vortex }
+      result: { code: 1, stdout: VORTEX_STDOUT, stderr: VORTEX_STDERR, ...o.vortex }
     },
     { match: (cmd, args) => cmd === "git" && isGit(args, "status"), result: { stdout: "", ...o.status } },
     { match: (cmd, args) => cmd === "git" && args.includes("--abbrev-ref"), result: { stdout: "main\n" } },
@@ -81,7 +82,7 @@ test("all good: only vortex is a todo and the exit code is 0", async () => {
     ["node", "pnpm", "gh auth", "tirion", "vortex", "anthropic key", "sonarcloud", "clone"]
   );
   for (const item of checks) assert.equal(item.status, item.name === "vortex" ? "todo" : "ok", item.name);
-  assert.equal(byName(checks, "vortex").detail, "not connected: Vortex is off for this session.");
+  assert.equal(byName(checks, "vortex").detail, "not connected: Vortex is off in the settings for this folder");
   assert.equal(byName(checks, "node").detail, "v26.11.1");
   assert.equal(byName(checks, "clone").detail, "main at abc1234, clean");
   assert.equal(doctorExitCode(checks), 0);
@@ -91,6 +92,13 @@ test("all good: only vortex is a todo and the exit code is 0", async () => {
   assert.equal(lines[0], "ok    node: v26.11.1");
   assert.ok(lines[4].startsWith("todo  vortex: not connected: "));
   assert.equal(lines.at(-1), "doctor: 7 ok, 1 todo, 0 fail");
+});
+
+test("the real vortex output names the reason from stderr", async () => {
+  const { checks } = await setup();
+  const detail = byName(checks, "vortex").detail;
+  assert.notEqual(detail, "not connected: Vortex");
+  assert.ok(formatDoctor(checks).includes("todo  vortex: not connected: Vortex is off in the settings for this folder"));
 });
 
 test("formatDoctor pads the status to four characters plus two spaces", () => {
@@ -163,7 +171,7 @@ test("the clone check runs only status and two rev-parse calls", async () => {
 });
 
 test("vortex falls back to the first non empty line and to exit 0 as ok", async () => {
-  const other = await setup({ vortex: { stdout: "\n  something else\nmore\n" } });
+  const other = await setup({ vortex: { stdout: "\n  something else\nmore\n", stderr: "" } });
   assert.equal(byName(other.checks, "vortex").detail, "not connected: something else");
   const on = await setup({ vortex: { code: 0, stdout: "Status enabled\n" } });
   assert.equal(byName(on.checks, "vortex").status, "ok");

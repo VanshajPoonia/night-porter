@@ -1,0 +1,8 @@
+Vortex
+
+  Status             disabled
+  SonarQube project  —
+  Folder             —
+  Connection         —
+  Source             settings
+  Ready              —
