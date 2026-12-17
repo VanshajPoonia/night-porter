@@ -18,6 +18,8 @@ import type { TirionRunner } from "./omega/tirion.ts";
 import { runDryRound } from "./round.ts";
 import { createRunLog } from "./runlog.ts";
 import { createScrubber } from "./scrub.ts";
+import { formatVerdict, verifyLog } from "./verifyLog.ts";
+import { readFileSync } from "node:fs";
 import type { ModelProvider } from "@future-agi/omega-core";
 
 export { runDryRound } from "./round.ts";
@@ -48,11 +50,12 @@ commands:
   round --night <id> --dry-run [--round <n>] [--json]
                                            observe and print, publish nothing
                                            exit 3 when a shift already holds the lock
-  shift, report, status, launch, verify-log   not built yet
+  verify-log <run.log>                     check the log spans 6 h with no gap over 25 min
+  shift, report, status, launch            not built yet
 `;
 
 const USAGE_EXIT_CODE = 2;
-const NOT_BUILT = ["shift", "report", "status", "launch", "verify-log"];
+const NOT_BUILT = ["shift", "report", "status", "launch"];
 
 class UsageError extends Error {}
 
@@ -93,6 +96,21 @@ async function fullRound(night: string, round: number | undefined, io: CliIo, de
   } finally {
     lock.release();
   }
+}
+
+function verifyLogCommand(args: string[], io: CliIo): number {
+  const [path, ...extra] = args;
+  if (path === undefined || extra.length > 0) throw new UsageError("verify-log needs one <run.log> path");
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch {
+    io.err(`cannot read ${path}\n`);
+    return 1;
+  }
+  const verdict = verifyLog(text);
+  io.out(formatVerdict(verdict));
+  return verdict.ok ? 0 : 1;
 }
 
 async function roundCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Config, env: Record<string, string | undefined>): Promise<number> {
@@ -153,6 +171,7 @@ export async function main(argv: string[], io: CliIo, deps: CliDeps = {}): Promi
       io.err(`${command}: not built yet\n`);
       return USAGE_EXIT_CODE;
     }
+    if (command === "verify-log") return verifyLogCommand(rest, io);
     if (command !== "doctor" && command !== "round") {
       io.err(`unknown command ${command}\n${USAGE}`);
       return USAGE_EXIT_CODE;
