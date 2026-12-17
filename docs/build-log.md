@@ -39,6 +39,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T32 diff limits and forbidden paths | np-haiku | sess_ebbdc5d44402f577 | completed (success) | $0.0090 | not connected yet | none |
 | 2026-12-17 | T48 the exec timeout test waits for the child pid (flake under load) | np-haiku | sess_62a87264aa207c6f | completed (success) | $0.0031 | not connected yet | task file written by hand after a full run failed once at load average 11 |
 | 2026-12-17 | T33 run the target checks in order, stop at the first red one | np-haiku | sess_d9556e7d1b4a131c | completed (success) after one resume: the first run lost the provider connection (5 reconnects over 88 s) with one test red | $0.0180 ($0.0059 + $0.0121) | not connected yet | `test/verify.test.ts`: one loop changed from single to double quotes to match the file |
+| 2026-12-17 | T34 Tirion under the supervisor and the local sandbox, with a fake Tirion and a retry on exit 75 | np-sonnet | sess_52eb875b389d6c49 | completed (success) | $0.3382 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 
@@ -60,3 +61,4 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | `src/doctor.ts`, `src/round.ts`, `test/doctor.test.ts` | the clone check runs `git --no-optional-locks status --porcelain`, and the `runDryRound` comment now says the test run writes the clone's ignored build folder |
 | 2026-12-17 | `docs/spikes.md`, `README.md` | CI status line corrected (green on ec967c2, Sonar skipped), exit check rerun after T22 with the home path and PID replaced, and the Built with section made to match the commits |
 | 2026-12-17 | `test/fixtures/observations-spool.json` | the observations of the dry round on the real clone at 6ccc84c after T47 (`round --night 2026-12-18-dry --dry-run`), checked for no home path and no key |
+| 2026-12-17 | `test/fixtures/tirion-result-fail.json` | the real result of the T22 run (exit 1, `permission_fail`, 9383 micros) with the home path replaced by `~` |
