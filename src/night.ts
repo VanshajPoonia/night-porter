@@ -175,7 +175,6 @@ function startHeartbeat(shift: Shift): NodeJS.Timeout {
 
 async function handoverStep(shift: Shift): Promise<void> {
   const { log, deps, state } = shift;
-  log.line("handover started");
   try {
     const result = await deps.handover({ useModel: !state.modelsStopped });
     log.line(`handover done: ${result.reportPath}`);
