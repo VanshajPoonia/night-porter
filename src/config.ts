@@ -8,6 +8,7 @@ export type TargetConfig = {
   baseBranch: string;
   branchPrefix: string;
   sonarProjectKey: string;
+  docsDrift: { ignoreRoutes: string[] };
   checks: { lint: string[]; typecheck: string[]; test: string[]; build: string[] };
   limits: {
     maxFiles: number;
@@ -93,11 +94,15 @@ function parseTarget(raw: unknown): TargetConfig {
   if (!branchPrefix.endsWith("/")) throw new ConfigError("branchPrefix must end in /");
   const checks = asRecord(root.checks, "checks");
   const limits = asRecord(root.limits, "limits");
+  const docsDrift: Record<string, unknown> = root.docsDrift === undefined ? { ignoreRoutes: [] } : asRecord(root.docsDrift, "docsDrift");
+  const ignoreRoutes = readStringList(docsDrift, "ignoreRoutes", "docsDrift");
+  if (!ignoreRoutes.every((route) => route.startsWith("/"))) throw new ConfigError("docsDrift.ignoreRoutes entries must start with /");
   return {
     repo,
     baseBranch: readString(root, "baseBranch", ""),
     branchPrefix,
     sonarProjectKey: readString(root, "sonarProjectKey", ""),
+    docsDrift: { ignoreRoutes },
     checks: {
       lint: readCommand(checks, "lint", "checks"),
       typecheck: readCommand(checks, "typecheck", "checks"),

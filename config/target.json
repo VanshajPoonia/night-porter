@@ -3,6 +3,7 @@
   "baseBranch": "main",
   "branchPrefix": "nightshift/",
   "sonarProjectKey": "VanshajPoonia_spool",
+  "docsDrift": { "ignoreRoutes": ["/v/[variant]"] },
   "checks": {
     "lint": ["pnpm", "lint"],
     "typecheck": ["pnpm", "typecheck"],

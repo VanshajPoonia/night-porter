@@ -89,6 +89,24 @@ test("loadConfig rejects each invalid target field with a message naming it", ()
   }
 });
 
+test("loadConfig reads docsDrift.ignoreRoutes and defaults it to an empty list", () => {
+  assert.deepEqual(loadConfig({ env: {} }).target.docsDrift.ignoreRoutes, ["/v/[variant]"]);
+  const dir = mkdtempSync(join(tmpdir(), "night-porter-"));
+  try {
+    const load = (path: string) => () => loadConfig({ env: { NP_HOME: dir }, targetPath: path });
+    const missing = targetWithEdit(dir, (json) => delete json.docsDrift);
+    assert.deepEqual(load(missing)().target.docsDrift.ignoreRoutes, []);
+    const notObject = targetWithEdit(dir, (json) => (json.docsDrift = 5));
+    expectConfigError(load(notObject), "docsDrift must be an object");
+    const notList = targetWithEdit(dir, (json) => (json.docsDrift = { ignoreRoutes: "x" }));
+    expectConfigError(load(notList), "docsDrift.ignoreRoutes must be an array of strings");
+    const noSlash = targetWithEdit(dir, (json) => (json.docsDrift = { ignoreRoutes: ["v"] }));
+    expectConfigError(load(noSlash), "docsDrift.ignoreRoutes entries must start with /");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("assertNightId accepts plain, dry and demo nights and rejects anything else", () => {
   assert.equal(assertNightId("2026-12-18"), "2026-12-18");
   assert.equal(assertNightId("2026-12-18-dry"), "2026-12-18-dry");

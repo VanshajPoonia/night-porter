@@ -45,6 +45,8 @@ export interface DocsDrift {
   commandsInReadme: string[];
   unknownCommands: string[];
   undocumentedScripts: string[];
+  ignoredRoutes: string[];
+  routeFiles: Record<string, string>;
 }
 
 const PAGE_FILE = /^page\.(tsx|ts|jsx|js)$/;
@@ -204,8 +206,8 @@ function scriptNamesOf(packageText: string): string[] {
   return Object.keys(scripts);
 }
 
-export function observeDocsDrift(options: { cloneDir: string }): DocsDrift {
-  const { cloneDir } = options;
+export function observeDocsDrift(options: { cloneDir: string; ignoreRoutes?: string[] }): DocsDrift {
+  const { cloneDir, ignoreRoutes = [] } = options;
   const readmePath = join(cloneDir, "README.md");
   const packagePath = join(cloneDir, "package.json");
   if (!existsSync(readmePath)) throw new Error(`README.md not found: ${readmePath}`);
@@ -226,7 +228,14 @@ export function observeDocsDrift(options: { cloneDir: string }): DocsDrift {
   const pages: string[] = [];
   collectPages(appDir, "", pages);
 
-  const routesInSource = routesFromPagePaths(pages.map((page) => `${prefix}/${page}`));
+  const pagePaths = pages.map((page) => `${prefix}/${page}`);
+  const routesInSource = routesFromPagePaths(pagePaths);
+  const routeFiles: Record<string, string> = {};
+  for (const path of [...pagePaths].sort(compareText)) {
+    const route = routesFromPagePaths([path])[0];
+    if (route === undefined || Object.hasOwn(routeFiles, route)) continue;
+    routeFiles[route] = path;
+  }
   const readme = readFileSync(readmePath, "utf8");
   const routesInReadme = readmeRoutes(readme);
   const commandsInReadme = readmeCommands(readme);
@@ -244,13 +253,17 @@ export function observeDocsDrift(options: { cloneDir: string }): DocsDrift {
     if (!scriptSet.has(name) && !PACKAGE_MANAGER_BUILTINS.has(name)) unknownCommands.push(command);
   }
 
+  const ignoredSet = new Set(ignoreRoutes);
+  const ignoredRoutes = sortedUnique(ignoreRoutes.filter((route) => sourceSet.has(route) || readmeSet.has(route)));
   return {
     routesInSource,
     routesInReadme,
-    missingFromReadme: routesInSource.filter((route) => !readmeSet.has(route)),
-    notInSource: routesInReadme.filter((route) => !sourceSet.has(route)),
+    missingFromReadme: routesInSource.filter((route) => !readmeSet.has(route) && !ignoredSet.has(route)),
+    notInSource: routesInReadme.filter((route) => !sourceSet.has(route) && !ignoredSet.has(route)),
     commandsInReadme,
     unknownCommands,
     undocumentedScripts: sortedUnique(scriptNames.filter((name) => !referenced.has(name))),
+    ignoredRoutes,
+    routeFiles,
   };
 }

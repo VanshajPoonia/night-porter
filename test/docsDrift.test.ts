@@ -59,6 +59,10 @@ test("fixture folder gives the real answer", () => {
   assert.deepEqual(drift.commandsInReadme, ["pnpm install", "pnpm dev", "pnpm test", "pnpm typecheck"]);
   assert.deepEqual(drift.unknownCommands, []);
   assert.deepEqual(drift.undocumentedScripts, ["build", "lint", "start"]);
+  assert.deepEqual(drift.ignoredRoutes, []);
+  assert.equal(drift.routeFiles["/board/plan"], "src/app/board/plan/page.tsx");
+  assert.equal(drift.routeFiles["/"], "src/app/page.tsx");
+  assert.equal(drift.routeFiles["/v/[variant]"], "src/app/v/[variant]/page.tsx");
 });
 
 test("routesFromPagePaths handles root, nesting and params", () => {
@@ -238,6 +242,28 @@ test("observeDocsDrift throws for a missing README, package.json or app folder",
     writeAt(dir, "package.json", "{}");
     rmSync(join(dir, "src"), { recursive: true });
     assert.throws(() => observeDocsDrift({ cloneDir: dir }), /app folder/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("an ignored route is not reported missing", () => {
+  const drift = observeDocsDrift({ cloneDir: FIXTURE_DIR, ignoreRoutes: ["/v/[variant]"] });
+  assert.deepEqual(drift.missingFromReadme, ["/board/plan", "/board/programs/gsoc"]);
+  assert.deepEqual(drift.ignoredRoutes, ["/v/[variant]"]);
+  assert.ok(drift.routesInSource.includes("/v/[variant]"));
+});
+
+test("an ignored README route with no page is not in notInSource", () => {
+  const dir = tempDir();
+  try {
+    writeAt(dir, "README.md", "| Route | What |\n| --- | --- |\n| `/` | home |\n| `/old` | gone |\n");
+    writeAt(dir, "package.json", "{}");
+    writeAt(dir, "src/app/page.tsx", "");
+    assert.deepEqual(observeDocsDrift({ cloneDir: dir }).notInSource, ["/old"]);
+    const drift = observeDocsDrift({ cloneDir: dir, ignoreRoutes: ["/old"] });
+    assert.deepEqual(drift.notInSource, []);
+    assert.deepEqual(drift.ignoredRoutes, ["/old"]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

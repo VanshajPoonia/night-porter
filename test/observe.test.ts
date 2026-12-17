@@ -315,7 +315,9 @@ function baseObservations(): Observations {
     notInSource: [],
     commandsInReadme: [],
     unknownCommands: [],
-    undocumentedScripts: []
+    undocumentedScripts: [],
+    ignoredRoutes: [],
+    routeFiles: {}
   };
   return {
     night: NIGHT,
@@ -384,6 +386,8 @@ test("default observers run end to end over the fake exec and fetch", async () =
     writeFileSync(join(cfg.cloneDir, "package.json"), JSON.stringify({ scripts: { test: "x" }, dependencies: {} }));
     writeFileSync(join(cfg.cloneDir, "README.md"), "# Spool\n\n| Route | What |\n| --- | --- |\n| `/` | home |\n");
     writeFileSync(join(cfg.cloneDir, "src", "app", "page.tsx"), "export default function Page() { return null; }\n");
+    mkdirSync(join(cfg.cloneDir, "src", "app", "v", "[variant]"), { recursive: true });
+    writeFileSync(join(cfg.cloneDir, "src", "app", "v", "[variant]", "page.tsx"), "export default function Variant() { return null; }\n");
     const fake = createFakeExec([
       { match: (cmd) => cmd === "gh", result: { stdout: "[]" } },
       { match: (_cmd, args) => args[0] === "outdated", result: { stdout: "{}" } },
@@ -406,6 +410,11 @@ test("default observers run end to end over the fake exec and fetch", async () =
       assert.equal(result.observations.sonarPr, null);
       assert.equal(result.observations.deps.available, true);
       assert.equal(result.observations.docsDrift.available, true);
+      const docs = result.observations.docsDrift;
+      if (token === undefined && docs.available) {
+        assert.equal(docs.missingFromReadme.includes("/v/[variant]"), false);
+        assert.deepEqual(docs.ignoredRoutes, ["/v/[variant]"]);
+      }
       assert.equal(result.observations.flaky.available, true);
       assert.ok(result.foremanBrief.includes("0 flaky in 6 test runs (3 runs of 2 tests)"));
       assert.equal(net.calls.length, 2);

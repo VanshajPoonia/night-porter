@@ -98,7 +98,7 @@ function realObservers(options: ObserveOptions): Observers {
   const cloneDir = cfg.cloneDir;
   return {
     deps: () => observeDeps(exec, { cloneDir }),
-    docsDrift: async () => observeDocsDrift({ cloneDir }),
+    docsDrift: async () => observeDocsDrift({ cloneDir, ignoreRoutes: cfg.target.docsDrift.ignoreRoutes }),
     flaky: () =>
       observeFlaky(exec, { cloneDir, command: cfg.target.checks.test, runs: options.flakyRuns ?? DEFAULT_FLAKY_RUNS }),
     prChecks: () => observePrChecks(exec, { repo: cfg.target.repo, branch: `${cfg.target.branchPrefix}${night}` }),

@@ -29,6 +29,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T23 fix the 8 SonarQube reliability issues (3 sorts, 5 regexes) | np-sonnet | sess_a4dbde3856e2dcca | completed (success) | $0.2652 | not connected yet | none. Sorts use a code unit compare (not localeCompare) so no saved output or fixture order changed |
 | 2026-12-17 | T24 the SonarQube filter asks for blocker impact too | np-haiku | sess_969d2ed8a439c8c1 | completed (success) | $0.0109 | not connected yet | none |
 | 2026-12-17 | T25 a prerelease current version is held for a person | np-haiku | sess_a31bee5063bcba42 | completed (success) | $0.0047 | not connected yet | none |
+| 2026-12-17 | T26 docs drift ignore list in target.json and a route to page file map | np-haiku | sess_805a49a8e4c231c7 | completed (success) | $0.0142 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 
