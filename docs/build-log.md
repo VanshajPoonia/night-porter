@@ -28,6 +28,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T22 scrub the tool result saved in the checkpoint | np-haiku | sess_e23afc09f096bce5 | stopped (permission_fail): its test made a temp folder under the real home and the sandbox said no. The source change was finished | $0.0094 | not connected yet | `test/cli.test.ts`: the new test uses a temp folder as HOME (`os.homedir()` reads it) instead of the real home (by hand). It failed on the old `round.ts` and passes on the new one |
 | 2026-12-17 | T23 fix the 8 SonarQube reliability issues (3 sorts, 5 regexes) | np-sonnet | sess_a4dbde3856e2dcca | completed (success) | $0.2652 | not connected yet | none. Sorts use a code unit compare (not localeCompare) so no saved output or fixture order changed |
 | 2026-12-17 | T24 the SonarQube filter asks for blocker impact too | np-haiku | sess_969d2ed8a439c8c1 | completed (success) | $0.0109 | not connected yet | none |
+| 2026-12-17 | T25 a prerelease current version is held for a person | np-haiku | sess_a31bee5063bcba42 | completed (success) | $0.0047 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 

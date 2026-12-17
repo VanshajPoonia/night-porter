@@ -141,6 +141,9 @@ function judge(entry: OutdatedEntry, pkg: PackageJsonDeps): Verdict {
   if (latest.prerelease) {
     return { kind: "held", dep: held(entry, "prerelease", `latest ${entry.latest} is a prerelease`) };
   }
+  if (current.prerelease) {
+    return { kind: "held", dep: held(entry, "prerelease", `current ${entry.current} is a prerelease, ${entry.latest} is out`) };
+  }
   if (!isNewer(latest, current)) return { kind: "skip" };
   if (latest.major !== current.major) {
     return { kind: "held", dep: held(entry, "major", `major ${current.major} to ${latest.major}`) };

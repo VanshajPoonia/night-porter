@@ -80,6 +80,20 @@ test("a prerelease latest is held", () => {
   assert.equal(plan.held[0]?.reason, "prerelease");
 });
 
+test("a prerelease current with its stable release is held", () => {
+  const plan = planDeps([entry("left-pad", "2.0.0-rc.1", "2.0.0")], { dependencies: { "left-pad": "^2" } });
+  assert.deepEqual(plan.safe, []);
+  assert.deepEqual(plan.held, [
+    { name: "left-pad", from: "2.0.0-rc.1", to: "2.0.0", reason: "prerelease", detail: "current 2.0.0-rc.1 is a prerelease, 2.0.0 is out" }
+  ]);
+});
+
+test("a prerelease current with a newer stable minor is held, not safe", () => {
+  const plan = planDeps([entry("left-pad", "2.0.0-rc.1", "2.1.0")], { dependencies: { "left-pad": "^2" } });
+  assert.deepEqual(plan.safe, []);
+  assert.equal(plan.held[0]?.reason, "prerelease");
+});
+
 test("0.0.x bumps are held and 0.x patch bumps are safe", () => {
   const pkg = { dependencies: { tiny: "0.0.3", small: "0.4.1" } };
   const plan = planDeps([entry("tiny", "0.0.3", "0.0.4"), entry("small", "0.4.1", "0.4.2")], pkg);
