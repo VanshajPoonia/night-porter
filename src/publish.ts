@@ -339,6 +339,32 @@ function guard(s: Step, result: PublishResult): boolean {
   }
 }
 
+export function originMatches(url: string, repo: string): boolean {
+  const trimmed = url.trim().replace(/\/$/, "").replace(/\.git$/, "");
+  return trimmed === `https://github.com/${repo}` || trimmed === `git@github.com:${repo}` || trimmed === `ssh://git@github.com/${repo}`;
+}
+
+async function assertOrigin(s: Step): Promise<void> {
+  const { cfg, exec, scrubber } = s.input;
+  const run = await exec.run("git", ["remote", "get-url", "origin"], { cwd: cfg.cloneDir, timeoutMs: PUSH_TIMEOUT_MS });
+  const url = run.stdout.trim();
+  if (run.code !== 0 || !originMatches(url, cfg.target.repo)) {
+    throw new Refused(`origin ${scrubber.text(url)} is not ${cfg.target.repo}`);
+  }
+}
+
+async function originAllowed(s: Step, result: PublishResult): Promise<boolean> {
+  try {
+    await assertOrigin(s);
+    return true;
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    result.refused = error.message;
+    say(s, `publish refused: ${error.message}`);
+    return false;
+  }
+}
+
 function scrubbed(scrubber: Scrubber, result: PublishResult): PublishResult {
   return JSON.parse(scrubber.text(JSON.stringify(result))) as PublishResult;
 }
@@ -361,7 +387,7 @@ export async function publishRound(input: PublishInput): Promise<PublishResult> 
   if (isDryNight(night)) {
     say(s, "dry run: publish skipped");
     result.pushNote = "dry night";
-  } else if (guard(s, result)) {
+  } else if (guard(s, result) && (await originAllowed(s, result))) {
     await pushStep(s, result);
     await prStep(s, result);
   }

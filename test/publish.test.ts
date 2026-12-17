@@ -8,7 +8,7 @@ import { loadConfig } from "../src/config.ts";
 import { runJob } from "../src/jobs/runJob.ts";
 import type { PlannedJob } from "../src/jobs/runJob.ts";
 import { latestByJob, readJobs, readTip } from "../src/journal.ts";
-import { Refused, assertAllowed, prBody, prPath, publishRound, pushesPath } from "../src/publish.ts";
+import { Refused, assertAllowed, originMatches, prBody, prPath, publishRound, pushesPath } from "../src/publish.ts";
 import type { PrRecord, PublishInput, PublishResult, PushRecord } from "../src/publish.ts";
 import { readJsonFile, writeJsonAtomic } from "../src/statefiles.ts";
 import { createJobHarness, docsCandidate } from "./support/job-harness.ts";
@@ -120,6 +120,32 @@ test("a refused branch makes no push and no gh call", async () => {
     assert.equal(remoteCalls(rig.remote).length, 0);
     assert.match(runLog(rig.h), /publish refused: /);
   }, { editTarget });
+});
+
+test("originMatches accepts only the target repo on GitHub", () => {
+  const good = [
+    "https://github.com/VanshajPoonia/spool.git",
+    "https://github.com/VanshajPoonia/spool",
+    "git@github.com:VanshajPoonia/spool.git",
+    "ssh://git@github.com/VanshajPoonia/spool.git"
+  ];
+  for (const url of good) assert.equal(originMatches(url, REPO), true, url);
+  const bad = ["https://github.com/someone/spool.git", "https://github.com/VanshajPoonia/spool-fork.git", "https://gitlab.com/VanshajPoonia/spool.git"];
+  for (const url of bad) assert.equal(originMatches(url, REPO), false, url);
+});
+
+test("a clone whose origin is another repo pushes nothing", async () => {
+  await withRig(async (rig) => {
+    const { h, remote } = rig;
+    const jobs = await runNotes(h, 1, ["/a"]);
+    remote.origin = "https://github.com/someone/spool.git";
+    const result = await publish(rig, 1, keepAll(jobs));
+    assert.match(result.refused ?? "", /is not/);
+    assert.equal(result.pushed, false);
+    assert.equal(pushCalls(remote).length, 0);
+    assert.equal(ghCalls(remote).length, 0);
+    assert.match(runLog(h), /publish refused: /);
+  });
 });
 
 test("a dry night publishes nothing", async () => {
