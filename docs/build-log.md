@@ -35,6 +35,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T29 night state files, the job and round journal, the runs folder | np-haiku | sess_e7ca04d1937e5723 | completed (success) | $0.0148 | not connected yet | none |
 | 2026-12-17 | T47 pnpm warning lines before the outdated JSON are skipped (found in the real dry round) | np-haiku | sess_754b7cb34a63d325 | completed (success) | $0.0051 | not connected yet | task file written by hand after the dry round on the real clone failed on a `[WARN]` line |
 | 2026-12-17 | T30 clone helpers part 1: clone root check, night branch, reset inside the clone, trailer search | np-sonnet | sess_812257d2e6f160ee | completed (success) | $0.2342 | not connected yet | none |
+| 2026-12-17 | T31 clone helpers part 2: staged numstat, unsigned commit with the trailer, branch rebuild after a drop | np-sonnet | sess_71ca185f88cbcd97 | completed (success) | $0.1786 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 

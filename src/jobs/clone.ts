@@ -23,7 +23,17 @@ export const GIT_TIMEOUT_MS = 60_000;
 export const FETCH_TIMEOUT_MS = 120_000;
 export const INSTALL_TIMEOUT_MS = 600_000;
 
+export interface NumstatEntry {
+  path: string;
+  added: number;
+  deleted: number;
+  binary: boolean;
+}
+
+export const JOB_ID = /^[a-z][a-z-]*\/[A-Za-z0-9@._+\/-]{1,180}$/;
+
 const TAIL_LINES = 5;
+const SUBJECT_MAX = 72;
 const SHA_PATTERN = /^[0-9a-f]{40}$/;
 const KEPT_ENV = ["PATH", "HOME", "TMPDIR", "LANG", "LC_ALL", "TERM", "PNPM_HOME"];
 
@@ -147,4 +157,73 @@ export async function findJobCommit(opts: CloneOptions, baseSha: string, id: str
     if (sha !== "" && message.some((line) => line.trimEnd() === trailer)) return sha;
   }
   return null;
+}
+
+function parseNumstatPiece(piece: string): NumstatEntry {
+  const first = piece.indexOf("\t");
+  const second = piece.indexOf("\t", first + 1);
+  const added = piece.slice(0, first);
+  const deleted = piece.slice(first + 1, second);
+  const path = piece.slice(second + 1);
+  if (first < 0 || second < 0) throw new CloneError(`bad numstat entry ${JSON.stringify(piece)}`);
+  if (added === "-" && deleted === "-") return { path, added: 0, deleted: 0, binary: true };
+  return { path, added: Number(added), deleted: Number(deleted), binary: false };
+}
+
+// Parses `git diff --numstat -z` output, one `<added>\t<deleted>\t<path>\0` entry each.
+export function parseNumstatZ(text: string): NumstatEntry[] {
+  return text.split("\0").filter((piece) => piece !== "").map(parseNumstatPiece);
+}
+
+export async function stageAll(opts: CloneOptions): Promise<NumstatEntry[]> {
+  await assertCloneRoot(opts);
+  await git(opts, ["add", "-A"]);
+  return parseNumstatZ(await git(opts, ["diff", "--cached", "--numstat", "--no-renames", "-z", "HEAD"]));
+}
+
+export function commitMessage(input: { title: string; id: string; lines: string[] }): string {
+  const { title, id, lines } = input;
+  if (!JOB_ID.test(id)) throw new CloneError(`bad job id ${JSON.stringify(id)}`);
+  const subject = title.replace(/\s+/g, " ").trim().slice(0, SUBJECT_MAX);
+  const body = lines.map((line) => `${line.replace(/\r?\n|\r/g, " ")}\n`).join("");
+  return `${subject}\n\n${body === "" ? "" : `${body}\n`}Nightshift-Job: ${id}\n`;
+}
+
+// Commits are never signed, because a signing key may need a passphrase at night.
+export async function commitStaged(
+  opts: CloneOptions,
+  message: string,
+  identity?: { name: string; email: string }
+): Promise<string> {
+  await assertCloneRoot(opts);
+  const identityArgs = identity ? ["-c", `user.name=${identity.name}`, "-c", `user.email=${identity.email}`] : [];
+  const args = ["-c", "commit.gpgsign=false", ...identityArgs, "commit", "--no-verify", "-F", "-"];
+  await git(opts, args, GIT_TIMEOUT_MS, message);
+  return headSha(opts);
+}
+
+async function cherryPick(opts: CloneOptions, sha: string): Promise<boolean> {
+  const args = ["-c", "commit.gpgsign=false", "cherry-pick", sha];
+  const result = await opts.exec.run("git", args, { cwd: opts.cfg.cloneDir, timeoutMs: GIT_TIMEOUT_MS });
+  if (!failed(result)) return true;
+  await opts.exec.run("git", ["cherry-pick", "--abort"], { cwd: opts.cfg.cloneDir, timeoutMs: GIT_TIMEOUT_MS });
+  return false;
+}
+
+// Rebuilds the night branch from baseTip with only the kept commits, in order.
+export async function rebuildBranch(
+  opts: CloneOptions,
+  night: string,
+  baseTip: string,
+  keepShas: string[]
+): Promise<{ tip: string; kept: string[]; conflicted: string[] }> {
+  await resetClone(opts, night, baseTip);
+  const kept: string[] = [];
+  const conflicted: string[] = [];
+  for (const sha of keepShas) {
+    if (await cherryPick(opts, sha)) kept.push(await headSha(opts));
+    else conflicted.push(sha);
+  }
+  await installDeps(opts, true);
+  return { tip: await headSha(opts), kept, conflicted };
 }
