@@ -153,6 +153,22 @@ test("parseOutdated handles empty and bad text", () => {
   assert.throws(() => parseOutdated("42"), /^Error: pnpm outdated output is not valid/);
 });
 
+test("warning lines before the JSON are skipped", () => {
+  // The warning line is made up in the shape pnpm prints.
+  assert.deepEqual(
+    parseOutdated("[WARN] Request took 12000ms: https://registry.npmjs.org/react\n" + OUTDATED_TEXT),
+    parseOutdated(OUTDATED_TEXT)
+  );
+});
+
+test("two warning lines and a blank line before the JSON are skipped", () => {
+  // The warning lines are made up in the shape pnpm prints.
+  assert.deepEqual(
+    parseOutdated("[WARN] Request took 12000ms: https://registry.npmjs.org/react\n[WARN] Request took 9000ms: https://registry.npmjs.org/next\n\n" + OUTDATED_TEXT),
+    parseOutdated(OUTDATED_TEXT)
+  );
+});
+
 test("parseOutdated skips entries without current or latest", () => {
   const text = JSON.stringify({
     a: { current: "1.0.0", dependencyType: "dependencies" },

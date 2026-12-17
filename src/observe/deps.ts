@@ -62,9 +62,12 @@ interface Version {
 
 export function parseOutdated(text: string): OutdatedEntry[] {
   if (text.trim() === "") return [];
+  const lines = text.split("\n");
+  const start = lines.findIndex((line) => line.startsWith("{"));
+  const json = start === -1 ? text : lines.slice(start).join("\n");
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text);
+    parsed = JSON.parse(json);
   } catch (error) {
     throw new Error(`${NOT_VALID} JSON: ${error instanceof Error ? error.message : String(error)}`);
   }
