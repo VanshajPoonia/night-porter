@@ -52,6 +52,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T51 night commits carry the identity set in target.json | np-haiku | sess_2db53fd8deb665f9 | completed (success) | $0.0249 | not connected yet | task file written by hand after the rehearsal round committed with the clone identity |
 | 2026-12-17 | T41 plug test: SIGKILL during job_2, then resume | np-sonnet | sess_e91b8023d2b16dd8 | completed (success) | $0.3261 | not connected yet | none (run three more times alone: pass, 5 to 7 s) |
 | 2026-12-18 | T43 report v1: facts, render and the `report` command | np-sonnet | sess_a7e3b7de4aaabe90 | completed (success) | $0.6153 | not connected yet | none |
+| 2026-12-18 | T44 the Clerk and the handover workflow | np-sonnet | sess_63e7adc974c71efa | completed (success) | $0.8421 | not connected yet | `report` run by hand logs to `state/<night>/report/`, not the public run log, so a morning rebuild can't add a late line that verify-log reads as a gap (test added first) |
 
 ## Hand work outside Tirion sessions
 
@@ -75,3 +76,4 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | `test/fixtures/observations-spool.json` | the observations of the dry round on the real clone at 6ccc84c after T47 (`round --night 2026-12-18-dry --dry-run`), checked for no home path and no key |
 | 2026-12-17 | `test/fixtures/tirion-result-fail.json` | the real result of the T22 run (exit 1, `permission_fail`, 9383 micros) with the home path replaced by `~` |
 | 2026-12-17 | `scripts/np.sh`, `.gitignore` | five line wrapper that loads the key file into one `node src/cli.ts` process, and `runs/*-dry/` ignored so rehearsal logs are never committed |
+| 2026-12-18 | `src/omega/models.ts`, `test/agents.test.ts` | the spend budget's output reserve set to 4096 tokens. Omega's 1024 default includes reasoning, and the real Clerk's JSON was cut off in about 1 of 4 calls (`outputTruncation: max_tokens`). After the change 5 of 5 real calls parsed. The test failed with 1024 first |

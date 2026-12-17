@@ -11,7 +11,7 @@ import {
   parseForemanAnswer,
   parseInspectorAnswer
 } from "../src/omega/agents.ts";
-import { createNightModel } from "../src/omega/models.ts";
+import { NIGHT_OUTPUT_TOKENS, createNightModel } from "../src/omega/models.ts";
 import { withLedger } from "./support/night-ledger.ts";
 
 const CANDIDATES = ["a", "b"];
@@ -149,6 +149,26 @@ describe("createNightModel", () => {
       assert.equal(entry?.outputTokens, 200);
       assert.ok((entry?.micros ?? 0) > 0);
       assert.equal(ledger.spentMicros(), entry?.micros);
+    });
+  });
+
+  // The 1024 default cut the Clerk's JSON in half once reasoning used part of it.
+  it("gives each call room for a full JSON answer", async () => {
+    await withLedger(async (ledger) => {
+      const seen: (number | undefined)[] = [];
+      const base = functionModel({
+        id: "test-model",
+        honorsMaxOutputTokens: true,
+        hardBudget: { estimateInputTokens: () => 1000 },
+        respond: (request: { maxOutputTokens?: number }) => {
+          seen.push(request.maxOutputTokens);
+          return { content: '{"jobs":[]}', usage: { inputTokens: 1000, outputTokens: 200 } };
+        }
+      });
+      const model = createNightModel({ ledger, label: "clerk", base, price: { inputPerMillionUsd: 1, outputPerMillionUsd: 2 } });
+      await runAgent(clerkSpec(model.id), "brief", { providers: [model] });
+      assert.deepEqual(seen, [NIGHT_OUTPUT_TOKENS]);
+      assert.ok(NIGHT_OUTPUT_TOKENS >= 4096);
     });
   });
 
