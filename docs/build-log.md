@@ -32,6 +32,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T26 docs drift ignore list in target.json and a route to page file map | np-haiku | sess_805a49a8e4c231c7 | completed (success) | $0.0142 | not connected yet | none |
 | 2026-12-17 | T27 the doctor test reads the real vortex status output | np-haiku | sess_1f2de9b28727e93d | completed (success) | $0.0088 | not connected yet | the two vortex fixtures were saved by hand from `tirion vortex status` (exit 1) before the run |
 | 2026-12-17 | T28 the dry run takes the shift lock (one per machine) | np-haiku | sess_4e16cb934e9122d6 | completed (success) | $0.0108 | not connected yet | none |
+| 2026-12-17 | T29 night state files, the job and round journal, the runs folder | np-haiku | sess_e7ca04d1937e5723 | completed (success) | $0.0148 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 

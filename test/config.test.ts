@@ -4,7 +4,7 @@ import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { ConfigError, assertInsideClone, assertNightId, loadConfig, nightDir, shiftLockPath } from "../src/config.ts";
+import { ConfigError, assertInsideClone, assertNightId, isDryNight, loadConfig, nightBranch, nightDir, runDir, shiftLockPath } from "../src/config.ts";
 
 const realTargetPath = fileURLToPath(new URL("../config/target.json", import.meta.url));
 const realSettingsPath = fileURLToPath(new URL("../config/tirion-night.toml", import.meta.url));
@@ -133,6 +133,29 @@ test("shiftLockPath is one file directly under NP_HOME", () => {
     assert.equal(shiftLockPath(loadConfig({ env: { NP_HOME: dir } })), join(dir, "shift.lock"));
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("loadConfig sets runsDir from NP_RUNS_DIR or the repo runs folder", () => {
+  const dir = mkdtempSync(join(tmpdir(), "night-porter-"));
+  try {
+    assert.equal(loadConfig({ env: { NP_HOME: dir } }).runsDir, fileURLToPath(new URL("../runs", import.meta.url)));
+    const runs = join(dir, "runs");
+    assert.equal(loadConfig({ env: { NP_HOME: dir, NP_RUNS_DIR: runs } }).runsDir, runs);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("runDir, nightBranch and isDryNight use the night id", () => {
+  const cfg = loadConfig({ env: { NP_HOME: "/tmp/np-home" } });
+  assert.equal(runDir(cfg, "2026-12-18"), join(cfg.runsDir, "2026-12-18"));
+  assert.equal(nightBranch(cfg, "2026-12-18"), "nightshift/2026-12-18");
+  assert.equal(isDryNight("2026-12-18-dry"), true);
+  assert.equal(isDryNight("2026-12-18"), false);
+  assert.equal(isDryNight("2026-12-18-demo"), false);
+  for (const check of [() => runDir(cfg, "nope"), () => nightBranch(cfg, "nope"), () => isDryNight("nope")]) {
+    assert.throws(check, ConfigError);
   }
 });
 

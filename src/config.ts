@@ -27,6 +27,7 @@ export type Config = {
   npHome: string;
   cloneDir: string;
   stateDir: string;
+  runsDir: string;
   tirionBin: string;
   tirionSettingsPath: string;
   tirionKeyEnv: string;
@@ -52,6 +53,7 @@ export function loadConfig(options: { env?: Record<string, string | undefined>; 
     npHome,
     cloneDir: join(npHome, "spool"),
     stateDir: join(npHome, "state"),
+    runsDir: env.NP_RUNS_DIR ? resolve(env.NP_RUNS_DIR) : resolve(dirname(targetPath), "..", "runs"),
     tirionBin: env.NP_TIRION_BIN || join(homedir(), ".local", "bin", "tirion"),
     tirionSettingsPath: resolve(dirname(targetPath), "tirion-night.toml"),
     tirionKeyEnv: "NP_ANTHROPIC_API_KEY"
@@ -67,6 +69,18 @@ export function assertNightId(night: string): string {
 
 export function nightDir(cfg: Config, night: string): string {
   return join(cfg.stateDir, assertNightId(night));
+}
+
+export function runDir(cfg: Config, night: string): string {
+  return join(cfg.runsDir, assertNightId(night));
+}
+
+export function nightBranch(cfg: Config, night: string): string {
+  return `${cfg.target.branchPrefix}${assertNightId(night)}`;
+}
+
+export function isDryNight(night: string): boolean {
+  return assertNightId(night).endsWith("-dry");
 }
 
 // One lock per machine: it guards the clone, which every night shares.
