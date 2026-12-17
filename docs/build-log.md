@@ -40,6 +40,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T48 the exec timeout test waits for the child pid (flake under load) | np-haiku | sess_62a87264aa207c6f | completed (success) | $0.0031 | not connected yet | task file written by hand after a full run failed once at load average 11 |
 | 2026-12-17 | T33 run the target checks in order, stop at the first red one | np-haiku | sess_d9556e7d1b4a131c | completed (success) after one resume: the first run lost the provider connection (5 reconnects over 88 s) with one test red | $0.0180 ($0.0059 + $0.0121) | not connected yet | `test/verify.test.ts`: one loop changed from single to double quotes to match the file |
 | 2026-12-17 | T34 Tirion under the supervisor and the local sandbox, with a fake Tirion and a retry on exit 75 | np-sonnet | sess_52eb875b389d6c49 | completed (success) | $0.3382 | not connected yet | none |
+| 2026-12-17 | T49 the git fixture commits with its own identity (CI runner has none) | np-haiku | sess_f94f080d6367c818 | completed (success) | $0.0068 | not connected yet | task file written by hand from CI run 49992695409 (`empty ident name` in the seed commit) |
 
 ## Hand work outside Tirion sessions
 

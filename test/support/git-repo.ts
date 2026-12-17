@@ -10,6 +10,8 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
+const FIXTURE_IDENTITY = ["-c", "user.name=Night Porter Test", "-c", "user.email=night-porter-test@example.invalid"];
+
 export function gitIn(dir: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd: dir, encoding: "utf8" });
 }
@@ -56,7 +58,7 @@ export function makeCloneFixture(npHome: string, files: Record<string, string> =
   gitIn(seedDir, "init", "-b", "main");
   writeFiles(seedDir, files);
   gitIn(seedDir, "add", "-A");
-  gitIn(seedDir, "-c", "commit.gpgsign=false", "commit", "-m", "Seed");
+  gitIn(seedDir, ...FIXTURE_IDENTITY, "-c", "commit.gpgsign=false", "commit", "-m", "Seed");
   gitIn(seedDir, "remote", "add", "origin", originDir);
   gitIn(seedDir, "push", "origin", "main");
   gitIn(npHome, "clone", originDir, cloneDir);
@@ -66,6 +68,6 @@ export function makeCloneFixture(npHome: string, files: Record<string, string> =
 export function commitFile(cloneDir: string, path: string, text: string, message: string): string {
   writeFiles(cloneDir, { [path]: text });
   gitIn(cloneDir, "add", "-A");
-  gitIn(cloneDir, "-c", "commit.gpgsign=false", "commit", "-m", message);
+  gitIn(cloneDir, ...FIXTURE_IDENTITY, "-c", "commit.gpgsign=false", "commit", "-m", message);
   return gitIn(cloneDir, "rev-parse", "HEAD").trim();
 }

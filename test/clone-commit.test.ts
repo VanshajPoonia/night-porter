@@ -128,6 +128,24 @@ test("commitStaged uses the given identity", async () => {
   }
 });
 
+test("the fixture commits without any identity in the environment", () => {
+  const keys = [...IDENTITY_ENV, "GIT_CONFIG_SYSTEM"];
+  const saved = keys.map((key) => [key, process.env[key]] as const);
+  for (const key of IDENTITY_ENV) delete process.env[key];
+  process.env.GIT_CONFIG_SYSTEM = "/dev/null";
+  const tmp = mkdtempSync(join(tmpdir(), "night-porter-"));
+  try {
+    const fixture = makeCloneFixture(tmp);
+    assert.equal(gitIn(fixture.cloneDir, "log", "-1", "--format=%an").trim(), "Night Porter Test");
+  } finally {
+    for (const [key, value] of saved) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 test("findJobCommit finds a commit made by commitStaged", async () => {
   await withSetup(async (s) => {
     const { cloneDir, baseSha } = s.fixture;
