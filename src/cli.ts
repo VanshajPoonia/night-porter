@@ -17,7 +17,11 @@ import { createTirionRunner } from "./omega/tirion.ts";
 import type { TirionRunner } from "./omega/tirion.ts";
 import { runDryRound } from "./round.ts";
 import { createRunLog } from "./runlog.ts";
+import { assertEveryFailureListed, plainProse, renderReport } from "./report/render.ts";
+import { buildFacts } from "./report/facts.ts";
+import { writeReport } from "./report/deliver.ts";
 import { createScrubber } from "./scrub.ts";
+import type { Scrubber } from "./scrub.ts";
 import { formatVerdict, verifyLog } from "./verifyLog.ts";
 import { readFileSync } from "node:fs";
 import type { ModelProvider } from "@future-agi/omega-core";
@@ -51,11 +55,12 @@ commands:
                                            observe and print, publish nothing
                                            exit 3 when a shift already holds the lock
   verify-log <run.log>                     check the log spans 6 h with no gap over 25 min
-  shift, report, status, launch            not built yet
+  report --night <id> [--no-clerk]         write runs/<night>/report.md from the night's state files
+  shift, status, launch                    not built yet
 `;
 
 const USAGE_EXIT_CODE = 2;
-const NOT_BUILT = ["shift", "report", "status", "launch"];
+const NOT_BUILT = ["shift", "status", "launch"];
 
 class UsageError extends Error {}
 
@@ -113,6 +118,32 @@ function verifyLogCommand(args: string[], io: CliIo): number {
   return verdict.ok ? 0 : 1;
 }
 
+function requireNight(night: string | undefined, command: string): string {
+  if (night === undefined) throw new UsageError(`${command} needs --night <id>`);
+  try {
+    return assertNightId(night);
+  } catch (error) {
+    throw new UsageError(messageOf(error));
+  }
+}
+
+// The report only reads state and writes the report, so it takes no lock; --no-clerk is accepted until the Clerk exists.
+function reportCommand(args: string[], io: CliIo, cfg: Config, scrubber: Scrubber): number {
+  let values: { night?: string };
+  try {
+    values = parseArgs({ args, options: { night: { type: "string" }, "no-clerk": { type: "boolean" } }, allowPositionals: false, strict: true }).values;
+  } catch (error) {
+    throw new UsageError(messageOf(error));
+  }
+  const night = requireNight(values.night, "report");
+  const facts = buildFacts(cfg, night);
+  const prose = plainProse(facts);
+  const markdown = assertEveryFailureListed(renderReport(facts, prose), facts);
+  const { reportPath } = writeReport(cfg, night, markdown, facts, scrubber);
+  io.out(`report: ${reportPath}\n${scrubber.text(prose.headline)}\n`);
+  return 0;
+}
+
 async function roundCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Config, env: Record<string, string | undefined>): Promise<number> {
   let values: { night?: string; "dry-run"?: boolean; round?: string; json?: boolean };
   try {
@@ -130,17 +161,12 @@ async function roundCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Confi
   } catch (error) {
     throw new UsageError(messageOf(error));
   }
-  if (values.night === undefined) throw new UsageError("round needs --night <id>");
-  try {
-    assertNightId(values.night);
-  } catch (error) {
-    throw new UsageError(messageOf(error));
-  }
+  const night = requireNight(values.night, "round");
   const round = parseRoundFlag(values.round);
-  if (values["dry-run"] !== true) return fullRound(values.night, round, io, deps, cfg, env);
+  if (values["dry-run"] !== true) return fullRound(night, round, io, deps, cfg, env);
   await runDryRound({
     cfg,
-    night: values.night,
+    night,
     round,
     json: values.json === true,
     exec: deps.exec ?? createExec(),
@@ -172,7 +198,7 @@ export async function main(argv: string[], io: CliIo, deps: CliDeps = {}): Promi
       return USAGE_EXIT_CODE;
     }
     if (command === "verify-log") return verifyLogCommand(rest, io);
-    if (command !== "doctor" && command !== "round") {
+    if (command !== "doctor" && command !== "round" && command !== "report") {
       io.err(`unknown command ${command}\n${USAGE}`);
       return USAGE_EXIT_CODE;
     }
@@ -188,6 +214,7 @@ export async function main(argv: string[], io: CliIo, deps: CliDeps = {}): Promi
       io.out(scrubber.text(formatDoctor(checks)));
       return doctorExitCode(checks);
     }
+    if (command === "report") return reportCommand(rest, io, cfg, scrubber);
     return await roundCommand(rest, io, deps, cfg, env);
   } catch (error) {
     if (error instanceof UsageError) {

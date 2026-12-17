@@ -51,6 +51,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T50 publish checks that the clone origin is the target repo | np-sonnet | sess_9db43372339a2ab9 | completed (success) | $0.1619 | not connected yet | task file written by hand after reading T39: its repo check compared the target with itself |
 | 2026-12-17 | T51 night commits carry the identity set in target.json | np-haiku | sess_2db53fd8deb665f9 | completed (success) | $0.0249 | not connected yet | task file written by hand after the rehearsal round committed with the clone identity |
 | 2026-12-17 | T41 plug test: SIGKILL during job_2, then resume | np-sonnet | sess_e91b8023d2b16dd8 | completed (success) | $0.3261 | not connected yet | none (run three more times alone: pass, 5 to 7 s) |
+| 2026-12-18 | T43 report v1: facts, render and the `report` command | np-sonnet | sess_a7e3b7de4aaabe90 | completed (success) | $0.6153 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 
