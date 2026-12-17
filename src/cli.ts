@@ -17,11 +17,8 @@ import { createTirionRunner } from "./omega/tirion.ts";
 import type { TirionRunner } from "./omega/tirion.ts";
 import { runDryRound } from "./round.ts";
 import { createRunLog } from "./runlog.ts";
-import { assertEveryFailureListed, plainProse, renderReport } from "./report/render.ts";
-import { buildFacts } from "./report/facts.ts";
-import { writeReport } from "./report/deliver.ts";
+import { runHandover } from "./omega/handover.ts";
 import { createScrubber } from "./scrub.ts";
-import type { Scrubber } from "./scrub.ts";
 import { formatVerdict, verifyLog } from "./verifyLog.ts";
 import { readFileSync } from "node:fs";
 import type { ModelProvider } from "@future-agi/omega-core";
@@ -55,7 +52,7 @@ commands:
                                            observe and print, publish nothing
                                            exit 3 when a shift already holds the lock
   verify-log <run.log>                     check the log spans 6 h with no gap over 25 min
-  report --night <id> [--no-clerk]         write runs/<night>/report.md from the night's state files
+  report --night <id> [--no-clerk]         write runs/<night>/report.md; the Clerk writes the prose unless --no-clerk
   shift, status, launch                    not built yet
 `;
 
@@ -127,20 +124,27 @@ function requireNight(night: string | undefined, command: string): string {
   }
 }
 
-// The report only reads state and writes the report, so it takes no lock; --no-clerk is accepted until the Clerk exists.
-function reportCommand(args: string[], io: CliIo, cfg: Config, scrubber: Scrubber): number {
-  let values: { night?: string };
+function clerkModel(deps: CliDeps, cfg: Config, night: string, env: Record<string, string | undefined>): ModelProvider {
+  if (deps.model !== undefined) return deps.model;
+  const ledger = NightLedger.open(join(nightDir(cfg, night), "ledger.json"), { capUsd: cfg.target.limits.nightCapUsd, night });
+  return createNightModel({ ledger, label: "clerk", apiKey: env[cfg.tirionKeyEnv] });
+}
+
+// The report only reads state and writes the report, so it takes no lock.
+async function reportCommand(args: string[], io: CliIo, deps: CliDeps, cfg: Config, env: Record<string, string | undefined>): Promise<number> {
+  let values: { night?: string; "no-clerk"?: boolean };
   try {
     values = parseArgs({ args, options: { night: { type: "string" }, "no-clerk": { type: "boolean" } }, allowPositionals: false, strict: true }).values;
   } catch (error) {
     throw new UsageError(messageOf(error));
   }
   const night = requireNight(values.night, "report");
-  const facts = buildFacts(cfg, night);
-  const prose = plainProse(facts);
-  const markdown = assertEveryFailureListed(renderReport(facts, prose), facts);
-  const { reportPath } = writeReport(cfg, night, markdown, facts, scrubber);
-  io.out(`report: ${reportPath}\n${scrubber.text(prose.headline)}\n`);
+  const scrubber = createScrubber({ env });
+  const model = values["no-clerk"] === true ? null : clerkModel(deps, cfg, night, env);
+  // Hand runs log to state: a late line in runs/<night>/run.log would break verify-log's gap check.
+  const log = createRunLog({ dir: join(nightDir(cfg, night), "report"), scrubber, now: deps.now });
+  const { reportPath, headline } = await runHandover({ cfg, night, scrubber, log, model });
+  io.out(`report: ${reportPath}\n${scrubber.text(headline)}\n`);
   return 0;
 }
 
@@ -214,7 +218,7 @@ export async function main(argv: string[], io: CliIo, deps: CliDeps = {}): Promi
       io.out(scrubber.text(formatDoctor(checks)));
       return doctorExitCode(checks);
     }
-    if (command === "report") return reportCommand(rest, io, cfg, scrubber);
+    if (command === "report") return await reportCommand(rest, io, deps, cfg, env);
     return await roundCommand(rest, io, deps, cfg, env);
   } catch (error) {
     if (error instanceof UsageError) {
