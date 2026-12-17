@@ -38,6 +38,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T31 clone helpers part 2: staged numstat, unsigned commit with the trailer, branch rebuild after a drop | np-sonnet | sess_71ca185f88cbcd97 | completed (success) | $0.1786 | not connected yet | none |
 | 2026-12-17 | T32 diff limits and forbidden paths | np-haiku | sess_ebbdc5d44402f577 | completed (success) | $0.0090 | not connected yet | none |
 | 2026-12-17 | T48 the exec timeout test waits for the child pid (flake under load) | np-haiku | sess_62a87264aa207c6f | completed (success) | $0.0031 | not connected yet | task file written by hand after a full run failed once at load average 11 |
+| 2026-12-17 | T33 run the target checks in order, stop at the first red one | np-haiku | sess_d9556e7d1b4a131c | completed (success) after one resume: the first run lost the provider connection (5 reconnects over 88 s) with one test red | $0.0180 ($0.0059 + $0.0121) | not connected yet | `test/verify.test.ts`: one loop changed from single to double quotes to match the file |
 
 ## Hand work outside Tirion sessions
 
