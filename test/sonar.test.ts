@@ -134,8 +134,8 @@ test("requests carry the expected parameters", async () => {
   assert.equal(issues.url.searchParams.get("componentKeys"), PROJECT);
   assert.equal(issues.url.searchParams.get("resolved"), "false");
   assert.equal(issues.url.searchParams.get("ps"), "100");
-  assert.equal(issues.url.searchParams.get("impactSeverities"), "HIGH,MEDIUM");
-  assert.match(issues.url.search, /impactSeverities=HIGH%2CMEDIUM/);
+  assert.equal(issues.url.searchParams.get("impactSeverities"), "BLOCKER,HIGH,MEDIUM");
+  assert.match(issues.url.search, /impactSeverities=BLOCKER%2CHIGH%2CMEDIUM/);
   assert.equal(issues.url.searchParams.has("pullRequest"), false);
   assert.equal(gate.headers.get("Accept"), "application/json");
   assert.equal(gate.headers.has("Authorization"), false);
@@ -286,6 +286,21 @@ test("items sort by severity, file, then line", async () => {
     { file: "a.ts", count: 3 },
     { file: "b.ts", count: 1 }
   ]);
+});
+
+test("a blocker impact issue is kept and sorted first", async () => {
+  const issues = [
+    { key: "a", rule: "r", type: "CODE_SMELL", component: `${PROJECT}:src/a.ts`, message: "m", line: 3, impacts: [{ softwareQuality: "MAINTAINABILITY", severity: "MEDIUM" }] },
+    { key: "b", rule: "r", type: "VULNERABILITY", component: `${PROJECT}:src/a.ts`, message: "m", line: 9, impacts: [{ softwareQuality: "SECURITY", severity: "BLOCKER" }] },
+    { key: "c", rule: "r", type: "BUG", component: `${PROJECT}:src/a.ts`, message: "m", line: 1, impacts: [{ softwareQuality: "RELIABILITY", severity: "HIGH" }] }
+  ];
+  const { fetch } = fakeFetch({ body: GATE_OK }, { body: issuesBody(issues, 3) });
+  const result = facts(await observeSonar({ projectKey: PROJECT, fetch }));
+  assert.deepEqual(
+    result.issues.items.map((item) => item.severity),
+    ["BLOCKER", "HIGH", "MEDIUM"]
+  );
+  assert.equal(result.issues.total, 3);
 });
 
 test("topFiles keeps the 5 largest with ties by name", async () => {

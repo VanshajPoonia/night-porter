@@ -372,7 +372,7 @@ test("buildForemanBrief shows the Sonar summary with at most 5 top files", async
   if (!sonar.available) return;
   const topFiles = Array.from({ length: 8 }, (_, i) => ({ file: `f${i}.ts`, count: 1 }));
   const text = buildForemanBrief({ ...baseObservations(), sonar: { ...sonar, issues: { ...sonar.issues, topFiles } } });
-  assert.ok(text.includes("gate NONE, 28 issues at medium or high impact, top files: f0.ts (1)"));
+  assert.ok(text.includes("gate NONE, 28 issues at medium impact or above, top files: f0.ts (1)"));
   assert.ok(text.includes("f4.ts (1)"));
   assert.equal(text.includes("f5.ts"), false);
 });

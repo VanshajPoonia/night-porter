@@ -234,7 +234,7 @@ export async function observeSonar(options: SonarOptions): Promise<SonarObservat
       componentKeys: options.projectKey,
       resolved: "false",
       ps: String(maxIssues),
-      impactSeverities: "HIGH,MEDIUM"
+      impactSeverities: "BLOCKER,HIGH,MEDIUM"
     });
     if (options.pullRequest !== undefined) issueParams.set("pullRequest", String(options.pullRequest));
     const found = await getJson(`${baseUrl}/api/issues/search?${issueParams}`, options);

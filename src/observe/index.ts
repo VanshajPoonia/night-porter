@@ -177,7 +177,7 @@ function docsLines(docs: Available<DocsDrift>): string[] {
 function sonarLines(sonar: SonarObservation): string[] {
   if (!sonar.available) return [`unavailable: ${sonar.reason}`];
   const files = sonar.issues.topFiles.slice(0, MAX_LISTED_FILES).map((top) => `${top.file} (${top.count})`);
-  let line = `gate ${sonar.gate.status}, ${sonar.issues.total} issues at medium or high impact, top files: ${listOrNone(files)}`;
+  let line = `gate ${sonar.gate.status}, ${sonar.issues.total} issues at medium impact or above, top files: ${listOrNone(files)}`;
   const failed = sonar.gate.failedConditions.map((condition) => condition.metric);
   if (failed.length > 0) line += `, failed conditions: ${failed.join(", ")}`;
   return [line];
