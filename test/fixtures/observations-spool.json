@@ -1,0 +1,661 @@
+{
+  "night": "2026-12-18-dry",
+  "round": 1,
+  "at": "2026-12-17T06:08:01.212Z",
+  "deps": {
+    "available": true,
+    "safe": [
+      {
+        "name": "gsap",
+        "from": "3.15.0",
+        "to": "3.15.1",
+        "specifier": "^3.15.1",
+        "style": "caret",
+        "dependencyType": "dependencies",
+        "group": null
+      },
+      {
+        "name": "lucide-react",
+        "from": "1.55.0",
+        "to": "1.92.0",
+        "specifier": "^1.92.0",
+        "style": "caret",
+        "dependencyType": "dependencies",
+        "group": null
+      },
+      {
+        "name": "eslint-config-next",
+        "from": "16.4.6",
+        "to": "16.5.2",
+        "specifier": "16.5.2",
+        "style": "exact",
+        "dependencyType": "devDependencies",
+        "group": "next"
+      },
+      {
+        "name": "next",
+        "from": "16.4.6",
+        "to": "16.5.2",
+        "specifier": "16.5.2",
+        "style": "exact",
+        "dependencyType": "dependencies",
+        "group": "next"
+      },
+      {
+        "name": "playwright-core",
+        "from": "1.64.0",
+        "to": "1.66.0",
+        "specifier": "^1.66.0",
+        "style": "caret",
+        "dependencyType": "devDependencies",
+        "group": null
+      },
+      {
+        "name": "@types/react",
+        "from": "19.3.0",
+        "to": "19.3.4",
+        "specifier": "^19.3.4",
+        "style": "caret",
+        "dependencyType": "devDependencies",
+        "group": "react"
+      },
+      {
+        "name": "react",
+        "from": "19.3.0",
+        "to": "19.3.1",
+        "specifier": "19.3.1",
+        "style": "exact",
+        "dependencyType": "dependencies",
+        "group": "react"
+      },
+      {
+        "name": "react-dom",
+        "from": "19.3.0",
+        "to": "19.3.1",
+        "specifier": "19.3.1",
+        "style": "exact",
+        "dependencyType": "dependencies",
+        "group": "react"
+      }
+    ],
+    "held": [
+      {
+        "name": "@types/node",
+        "from": "20.19.43",
+        "to": "26.6.12",
+        "reason": "major",
+        "detail": "major 20 to 26"
+      },
+      {
+        "name": "@types/three",
+        "from": "0.180.0",
+        "to": "0.187.0",
+        "reason": "zero-minor",
+        "detail": "0.x minor bump 0.180.0 to 0.187.0"
+      },
+      {
+        "name": "eslint",
+        "from": "9.39.5",
+        "to": "10.17.0",
+        "reason": "major",
+        "detail": "major 9 to 10"
+      },
+      {
+        "name": "three",
+        "from": "0.180.0",
+        "to": "0.187.0",
+        "reason": "zero-minor",
+        "detail": "0.x minor bump 0.180.0 to 0.187.0"
+      },
+      {
+        "name": "typescript",
+        "from": "5.9.3",
+        "to": "7.0.2",
+        "reason": "major",
+        "detail": "major 5 to 7"
+      }
+    ]
+  },
+  "docsDrift": {
+    "available": true,
+    "routesInSource": [
+      "/",
+      "/board",
+      "/board/discover",
+      "/board/following",
+      "/board/orgs",
+      "/board/plan",
+      "/board/programs",
+      "/board/programs/gsoc",
+      "/board/programs/yc",
+      "/board/repos",
+      "/board/repos/[owner]/[name]",
+      "/board/settings",
+      "/v/[variant]"
+    ],
+    "routesInReadme": [
+      "/",
+      "/board",
+      "/board/discover",
+      "/board/following",
+      "/board/orgs",
+      "/board/programs",
+      "/board/programs/yc",
+      "/board/repos",
+      "/board/repos/[owner]/[name]",
+      "/board/settings"
+    ],
+    "missingFromReadme": [
+      "/board/plan",
+      "/board/programs/gsoc"
+    ],
+    "notInSource": [],
+    "commandsInReadme": [
+      "pnpm install",
+      "pnpm dev",
+      "pnpm test",
+      "pnpm typecheck"
+    ],
+    "unknownCommands": [],
+    "undocumentedScripts": [
+      "build",
+      "lint",
+      "start"
+    ],
+    "ignoredRoutes": [
+      "/v/[variant]"
+    ],
+    "routeFiles": {
+      "/board/discover": "src/app/board/discover/page.tsx",
+      "/board/following": "src/app/board/following/page.tsx",
+      "/board/orgs": "src/app/board/orgs/page.tsx",
+      "/board": "src/app/board/page.tsx",
+      "/board/plan": "src/app/board/plan/page.tsx",
+      "/board/programs/gsoc": "src/app/board/programs/gsoc/page.tsx",
+      "/board/programs": "src/app/board/programs/page.tsx",
+      "/board/programs/yc": "src/app/board/programs/yc/page.tsx",
+      "/board/repos/[owner]/[name]": "src/app/board/repos/[owner]/[name]/page.tsx",
+      "/board/repos": "src/app/board/repos/page.tsx",
+      "/board/settings": "src/app/board/settings/page.tsx",
+      "/": "src/app/page.tsx",
+      "/v/[variant]": "src/app/v/[variant]/page.tsx"
+    }
+  },
+  "flaky": {
+    "available": true,
+    "command": [
+      "pnpm",
+      "test"
+    ],
+    "runs": 3,
+    "runsWithResults": 3,
+    "failedRuns": 0,
+    "unparsedRuns": 0,
+    "tests": {
+      "nothing changed, nothing reported, even days later": {
+        "pass": 3,
+        "fail": 0
+      },
+      "each kind of change, one item per thread": {
+        "pass": 3,
+        "fail": 0
+      },
+      "your PRs say exactly why they're on you": {
+        "pass": 3,
+        "fail": 0
+      },
+      "failing checks are named": {
+        "pass": 3,
+        "fail": 0
+      },
+      "quiet threads past the limit are stalled, counted in days": {
+        "pass": 3,
+        "fail": 0
+      },
+      "other people's threads": {
+        "pass": 3,
+        "fail": 0
+      },
+      "claims: asked, assigned with a warning after 10 days, taken": {
+        "pass": 3,
+        "fail": 0
+      },
+      "bots, CLA Assistant included, never count as a person": {
+        "pass": 3,
+        "fail": 0
+      },
+      "a bot review before your last push doesn't put a PR on you": {
+        "pass": 3,
+        "fail": 0
+      },
+      "review threads on old code, or where you spoke last, aren't on you": {
+        "pass": 3,
+        "fail": 0
+      },
+      "org dates count calendar days, so later today reads today": {
+        "pass": 3,
+        "fail": 0
+      },
+      "only followed program dates, and LFX opens and closes": {
+        "pass": 3,
+        "fail": 0
+      },
+      "the calendar file escapes, folds and keeps stable IDs": {
+        "pass": 3,
+        "fail": 0
+      },
+      "a browser loading the page is a visit": {
+        "pass": 3,
+        "fail": 0
+      },
+      "link previews, crawlers and scripts are not visits": {
+        "pass": 3,
+        "fail": 0
+      },
+      "prefetches and non-GET requests are not visits": {
+        "pass": 3,
+        "fail": 0
+      },
+      "only a random UUID counts as a visitor ID": {
+        "pass": 3,
+        "fail": 0
+      },
+      "follow targets from names, links and @people": {
+        "pass": 3,
+        "fail": 0
+      },
+      "queries: labels ORed and quoted, accounts by user:, people by author:": {
+        "pass": 3,
+        "fail": 0
+      },
+      "free, asked for in the last 21 days, or covered by a PR in the same repo": {
+        "pass": 3,
+        "fail": 0
+      },
+      "maintainer rule and batches across repos": {
+        "pass": 3,
+        "fail": 0
+      },
+      "your own repos are left out, and merges are counted by month": {
+        "pass": 3,
+        "fail": 0
+      },
+      "weekly streaks: this week only breaks one once it's over": {
+        "pass": 3,
+        "fail": 0
+      },
+      "a year card sums one calendar year": {
+        "pass": 3,
+        "fail": 0
+      },
+      "outsiders leave out bots and ticket-titled staff PRs, and count people": {
+        "pass": 3,
+        "fail": 0
+      },
+      "first answer skips the author and bots like CLA Assistant": {
+        "pass": 3,
+        "fail": 0
+      },
+      "CLA, DCO, claim lines, assign workflows and AI lines": {
+        "pass": 3,
+        "fail": 0
+      },
+      "open PRs per org leave out your own account": {
+        "pass": 3,
+        "fail": 0
+      },
+      "asking for an issue, and what isn't asking": {
+        "pass": 3,
+        "fail": 0
+      },
+      "LFX timeline rows become dates in the table's year": {
+        "pass": 3,
+        "fail": 0
+      },
+      "Atom with several links, and RSS with CDATA": {
+        "pass": 3,
+        "fail": 0
+      },
+      "good first issues: no repeats, 30+ stars, two per repo": {
+        "pass": 3,
+        "fail": 0
+      }
+    },
+    "flaky": [],
+    "alwaysFailing": [],
+    "totalTestRuns": 96
+  },
+  "prChecks": {
+    "available": true,
+    "branch": "nightshift/2026-12-18-dry",
+    "pr": null,
+    "checks": [],
+    "summary": {
+      "pass": 0,
+      "fail": 0,
+      "pending": 0,
+      "skipping": 0,
+      "cancel": 0,
+      "unknown": 0
+    },
+    "note": "no open PR for nightshift/2026-12-18-dry yet"
+  },
+  "sonar": {
+    "available": true,
+    "project": "VanshajPoonia_spool",
+    "pullRequest": null,
+    "gate": {
+      "status": "NONE",
+      "failedConditions": []
+    },
+    "issues": {
+      "total": 28,
+      "shown": 28,
+      "items": [
+        {
+          "key": "AaKAVQ97vQavg0F5fhG0",
+          "rule": "githubactions:S7637",
+          "severity": "HIGH",
+          "type": "VULNERABILITY",
+          "file": ".github/workflows/ci.yml",
+          "line": 15,
+          "message": "Use full commit SHA hash for this dependency.",
+          "effort": "30min"
+        },
+        {
+          "key": "AaKAVQ9-vQavg0F5fhG2",
+          "rule": "jssecurity:S8705",
+          "severity": "HIGH",
+          "type": "VULNERABILITY",
+          "file": "scripts/readout.mjs",
+          "line": 25,
+          "message": "Command Argument Injection via faulty LLM-supplied CLI arguments",
+          "effort": "30min"
+        },
+        {
+          "key": "AaKAVQ9VvQavg0F5fhGo",
+          "rule": "typescript:S2871",
+          "severity": "HIGH",
+          "type": "BUG",
+          "file": "src/components/app/DiscoverView.tsx",
+          "line": 56,
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+          "effort": "10min"
+        },
+        {
+          "key": "AaKAVQ9TvQavg0F5fhGn",
+          "rule": "typescript:S2871",
+          "severity": "HIGH",
+          "type": "BUG",
+          "file": "src/components/app/GsocView.tsx",
+          "line": 125,
+          "message": "Provide a compare function to avoid sorting elements alphabetically.",
+          "effort": "10min"
+        },
+        {
+          "key": "AaKAVQ83vQavg0F5fhGh",
+          "rule": "typescript:S2871",
+          "severity": "HIGH",
+          "type": "BUG",
+          "file": "src/components/landing/Inbound.tsx",
+          "line": 25,
+          "message": "Provide a compare function to avoid sorting elements alphabetically.",
+          "effort": "10min"
+        },
+        {
+          "key": "AaKAVQ83vQavg0F5fhGi",
+          "rule": "typescript:S2871",
+          "severity": "HIGH",
+          "type": "BUG",
+          "file": "src/components/landing/Inbound.tsx",
+          "line": 27,
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+          "effort": "10min"
+        },
+        {
+          "key": "AaKAVQ8tvQavg0F5fhGe",
+          "rule": "typescript:S7727",
+          "severity": "HIGH",
+          "type": "BUG",
+          "file": "src/components/landing/Phone.tsx",
+          "line": 219,
+          "message": "Do not pass function `strip` directly to `.map(…)`.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ9AvQavg0F5fhGj",
+          "rule": "typescript:S7727",
+          "severity": "HIGH",
+          "type": "BUG",
+          "file": "src/components/landing/Tour.tsx",
+          "line": 730,
+          "message": "Do not pass function `strip` directly to `.map(…)`.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ9cvQavg0F5fhGq",
+          "rule": "typescript:S7767",
+          "severity": "HIGH",
+          "type": "CODE_SMELL",
+          "file": "src/components/print/sound.ts",
+          "line": 59,
+          "message": "Use `Math.trunc` instead of `| 0`.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ9qvQavg0F5fhGv",
+          "rule": "typescript:S2871",
+          "severity": "HIGH",
+          "type": "BUG",
+          "file": "src/lib/outsider.ts",
+          "line": 107,
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+          "effort": "10min"
+        },
+        {
+          "key": "AaKAVQ9vvQavg0F5fhGy",
+          "rule": "typescript:S2871",
+          "severity": "HIGH",
+          "type": "BUG",
+          "file": "src/lib/programs.ts",
+          "line": 247,
+          "message": "Provide a compare function that depends on \"String.localeCompare\", to reliably sort elements alphabetically.",
+          "effort": "10min"
+        },
+        {
+          "key": "AaKAVQ9XvQavg0F5fhGp",
+          "rule": "typescript:S6852",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/app/CommandPalette.tsx",
+          "line": 214,
+          "message": "Elements with the 'option' interactive role must be focusable.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ9GvQavg0F5fhGk",
+          "rule": "typescript:S9379",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/app/FollowingView.tsx",
+          "line": 206,
+          "message": "Remove this \"autoFocus\" attribute, as it can reduce usability and accessibility for users.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ9NvQavg0F5fhGl",
+          "rule": "typescript:S6852",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/app/Priority.tsx",
+          "line": 94,
+          "message": "Elements with the 'menu' interactive role must be focusable.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ9QvQavg0F5fhGm",
+          "rule": "typescript:S6852",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/app/ThreadRow.tsx",
+          "line": 50,
+          "message": "Elements with the 'menu' interactive role must be focusable.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ8qvQavg0F5fhGd",
+          "rule": "typescript:S6852",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/landing/Callsigns.tsx",
+          "line": 76,
+          "message": "Elements with the 'tablist' interactive role must be focusable.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ8tvQavg0F5fhGf",
+          "rule": "typescript:S6852",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/landing/Phone.tsx",
+          "line": 345,
+          "message": "Elements with the 'tablist' interactive role must be focusable.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ8zvQavg0F5fhGg",
+          "rule": "typescript:S6852",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/landing/Pickup.tsx",
+          "line": 477,
+          "message": "Elements with the 'tablist' interactive role must be focusable.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ8lvQavg0F5fhGc",
+          "rule": "typescript:S9383",
+          "severity": "MEDIUM",
+          "type": "BUG",
+          "file": "src/components/landing/field/field.ts",
+          "line": 967,
+          "message": "Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator.",
+          "effort": "5min"
+        },
+        {
+          "key": "AaKAVQ7FvQavg0F5fhGa",
+          "rule": "typescript:S7773",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/landing/scroll.ts",
+          "line": 63,
+          "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+          "effort": "2min"
+        },
+        {
+          "key": "AaKAVQ7FvQavg0F5fhGb",
+          "rule": "typescript:S7773",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/components/landing/scroll.ts",
+          "line": 71,
+          "message": "Prefer `Number.parseFloat` over `parseFloat`.",
+          "effort": "2min"
+        },
+        {
+          "key": "AaKAVQ9evQavg0F5fhGr",
+          "rule": "typescript:S7773",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/lib/feeds.ts",
+          "line": 16,
+          "message": "Prefer `Number.parseInt` over `parseInt`.",
+          "effort": "2min"
+        },
+        {
+          "key": "AaKAVQ9evQavg0F5fhGs",
+          "rule": "typescript:S7773",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/lib/feeds.ts",
+          "line": 63,
+          "message": "Prefer `Number.NaN` over `NaN`.",
+          "effort": "2min"
+        },
+        {
+          "key": "AaKAVQ9xvQavg0F5fhGz",
+          "rule": "typescript:S8786",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/lib/follow.ts",
+          "line": 55,
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "effort": "20min"
+        },
+        {
+          "key": "AaKAVQ9kvQavg0F5fhGt",
+          "rule": "typescript:S8786",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/lib/github.ts",
+          "line": 941,
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "effort": "20min"
+        },
+        {
+          "key": "AaKAVQ9vvQavg0F5fhGw",
+          "rule": "typescript:S8786",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/lib/programs.ts",
+          "line": 149,
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "effort": "20min"
+        },
+        {
+          "key": "AaKAVQ9vvQavg0F5fhGx",
+          "rule": "typescript:S8786",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/lib/programs.ts",
+          "line": 149,
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "effort": "20min"
+        },
+        {
+          "key": "AaKAVQ9mvQavg0F5fhGu",
+          "rule": "typescript:S8786",
+          "severity": "MEDIUM",
+          "type": "CODE_SMELL",
+          "file": "src/lib/watch.ts",
+          "line": 49,
+          "message": "Simplify this regular expression to reduce its runtime, as it has super-linear performance due to backtracking.",
+          "effort": "20min"
+        }
+      ],
+      "topFiles": [
+        {
+          "file": "src/lib/programs.ts",
+          "count": 3
+        },
+        {
+          "file": "src/components/landing/Inbound.tsx",
+          "count": 2
+        },
+        {
+          "file": "src/components/landing/Phone.tsx",
+          "count": 2
+        },
+        {
+          "file": "src/components/landing/scroll.ts",
+          "count": 2
+        },
+        {
+          "file": "src/lib/feeds.ts",
+          "count": 2
+        }
+      ]
+    }
+  },
+  "sonarPr": null
+}

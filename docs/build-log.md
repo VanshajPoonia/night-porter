@@ -34,6 +34,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T28 the dry run takes the shift lock (one per machine) | np-haiku | sess_4e16cb934e9122d6 | completed (success) | $0.0108 | not connected yet | none |
 | 2026-12-17 | T29 night state files, the job and round journal, the runs folder | np-haiku | sess_e7ca04d1937e5723 | completed (success) | $0.0148 | not connected yet | none |
 | 2026-12-17 | T47 pnpm warning lines before the outdated JSON are skipped (found in the real dry round) | np-haiku | sess_754b7cb34a63d325 | completed (success) | $0.0051 | not connected yet | task file written by hand after the dry round on the real clone failed on a `[WARN]` line |
+| 2026-12-17 | T30 clone helpers part 1: clone root check, night branch, reset inside the clone, trailer search | np-sonnet | sess_812257d2e6f160ee | completed (success) | $0.2342 | not connected yet | none |
 
 ## Hand work outside Tirion sessions
 
@@ -54,3 +55,4 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | `test/fixtures/spool-docs/README.md` | trimmed to an excerpt of Spool's README at 6ccc84c (the Run it section and the route table), so it no longer carries unrelated sections. Route and command results are unchanged |
 | 2026-12-17 | `src/doctor.ts`, `src/round.ts`, `test/doctor.test.ts` | the clone check runs `git --no-optional-locks status --porcelain`, and the `runDryRound` comment now says the test run writes the clone's ignored build folder |
 | 2026-12-17 | `docs/spikes.md`, `README.md` | CI status line corrected (green on ec967c2, Sonar skipped), exit check rerun after T22 with the home path and PID replaced, and the Built with section made to match the commits |
+| 2026-12-17 | `test/fixtures/observations-spool.json` | the observations of the dry round on the real clone at 6ccc84c after T47 (`round --night 2026-12-18-dry --dry-run`), checked for no home path and no key |
