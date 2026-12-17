@@ -195,6 +195,22 @@ test("a round plans, runs, inspects, publishes and records", async () => {
   });
 });
 
+test("a committed job carries the configured commit identity", async () => {
+  const keys = ["GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"];
+  const saved = keys.map((key) => [key, process.env[key]] as const);
+  for (const key of keys) delete process.env[key];
+  try {
+    await withRig({}, async ({ h, ctx }) => {
+      ctx.identity = { name: "Night Porter", email: "night-porter@example.invalid" };
+      const outcome = await runRound(ctx);
+      assert.equal(outcome.status, "succeeded");
+      assert.equal(gitIn(h.fixture.cloneDir, "log", "-1", "--format=%an").trim(), "Night Porter");
+    });
+  } finally {
+    for (const [key, value] of saved) if (value !== undefined) process.env[key] = value;
+  }
+});
+
 test("a garbage Foreman answer falls back to code order", async () => {
   await withRig({ foreman: "I think we should..." }, async ({ h, ctx }) => {
     const outcome = await runRound(ctx);

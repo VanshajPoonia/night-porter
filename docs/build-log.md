@@ -49,6 +49,7 @@ Every source file in `src/` and `test/` was written by a Tirion session unless t
 | 2026-12-17 | T40 the round workflow with the vet step and the full round command | np-sonnet | sess_e27911a321458a36 | completed (success) | $0.9090 | not connected yet | none |
 | 2026-12-17 | T42 verify-log (span, longest gap, resumes, verdict) | np-haiku | sess_7ec875b1c4b589dd | completed (success) | $0.0134 | not connected yet | none |
 | 2026-12-17 | T50 publish checks that the clone origin is the target repo | np-sonnet | sess_9db43372339a2ab9 | completed (success) | $0.1619 | not connected yet | task file written by hand after reading T39: its repo check compared the target with itself |
+| 2026-12-17 | T51 night commits carry the identity set in target.json | np-haiku | sess_2db53fd8deb665f9 | completed (success) | $0.0249 | not connected yet | task file written by hand after the rehearsal round committed with the clone identity |
 
 ## Hand work outside Tirion sessions
 

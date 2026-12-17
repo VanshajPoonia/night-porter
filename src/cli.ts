@@ -78,7 +78,7 @@ function newRoundContext(deps: CliDeps, cfg: Config, night: string, env: Record<
   const tirion = deps.tirion ?? createTirionRunner({ cfg, nightDirPath: dir, scrubber });
   const log = createRunLog({ dir: runDir(cfg, night), scrubber, now: deps.now });
   const { fetch, flakyRuns, observers, now } = deps;
-  return { cfg, night, exec, env, scrubber, log, ledger, model, tirion, observers, fetch, flakyRuns: flakyRuns ?? 3, now };
+  return { cfg, night, exec, env, scrubber, log, ledger, model, tirion, observers, fetch, flakyRuns: flakyRuns ?? 3, now, identity: cfg.target.commitIdentity ?? undefined };
 }
 
 // The clone is prepared before any model exists, so a broken clone fails before any spend.

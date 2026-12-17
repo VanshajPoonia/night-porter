@@ -8,6 +8,7 @@ export type TargetConfig = {
   baseBranch: string;
   branchPrefix: string;
   sonarProjectKey: string;
+  commitIdentity: { name: string; email: string } | null;
   docsDrift: { ignoreRoutes: string[] };
   checks: { lint: string[]; typecheck: string[]; test: string[]; build: string[] };
   limits: {
@@ -121,6 +122,7 @@ function parseTarget(raw: unknown): TargetConfig {
     baseBranch: readString(root, "baseBranch", ""),
     branchPrefix,
     sonarProjectKey: readString(root, "sonarProjectKey", ""),
+    commitIdentity: parseCommitIdentity(root.commitIdentity),
     docsDrift: { ignoreRoutes },
     checks: {
       lint: readCommand(checks, "lint", "checks"),
@@ -139,6 +141,16 @@ function parseTarget(raw: unknown): TargetConfig {
       tickMinutes: readPositiveInteger(limits, "tickMinutes", "limits")
     }
   };
+}
+
+function parseCommitIdentity(value: unknown): { name: string; email: string } | null {
+  if (value === undefined) return null;
+  const identity = asRecord(value, "commitIdentity");
+  if (typeof identity.name === "string" && identity.name.trim() === "") throw new ConfigError("commitIdentity.name must not be empty");
+  const name = readString(identity, "name", "commitIdentity");
+  const email = readString(identity, "email", "commitIdentity");
+  if (!email.includes("@")) throw new ConfigError("commitIdentity.email must contain @");
+  return { name, email };
 }
 
 function fieldName(prefix: string, key: string): string {

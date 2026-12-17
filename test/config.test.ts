@@ -89,6 +89,22 @@ test("loadConfig rejects each invalid target field with a message naming it", ()
   }
 });
 
+test("loadConfig reads commitIdentity and defaults it to null", () => {
+  assert.deepEqual(loadConfig({ env: {} }).target.commitIdentity, { name: "Night Porter", email: "74147463+VanshajPoonia@users.noreply.github.com" });
+  const dir = mkdtempSync(join(tmpdir(), "night-porter-"));
+  try {
+    const load = (path: string) => () => loadConfig({ env: { NP_HOME: dir }, targetPath: path });
+    const missing = targetWithEdit(dir, (json) => delete json.commitIdentity);
+    assert.equal(load(missing)().target.commitIdentity, null);
+    const emptyName = targetWithEdit(dir, (json) => (json.commitIdentity = { name: " ", email: "a@example.invalid" }));
+    expectConfigError(load(emptyName), "commitIdentity.name must not be empty");
+    const noAt = targetWithEdit(dir, (json) => (json.commitIdentity = { name: "Night Porter", email: "nobody.example.invalid" }));
+    expectConfigError(load(noAt), "commitIdentity.email must contain @");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("loadConfig reads docsDrift.ignoreRoutes and defaults it to an empty list", () => {
   assert.deepEqual(loadConfig({ env: {} }).target.docsDrift.ignoreRoutes, ["/v/[variant]"]);
   const dir = mkdtempSync(join(tmpdir(), "night-porter-"));

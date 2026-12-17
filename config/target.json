@@ -3,6 +3,7 @@
   "baseBranch": "main",
   "branchPrefix": "nightshift/",
   "sonarProjectKey": "VanshajPoonia_spool",
+  "commitIdentity": { "name": "Night Porter", "email": "74147463+VanshajPoonia@users.noreply.github.com" },
   "docsDrift": { "ignoreRoutes": ["/v/[variant]"] },
   "checks": {
     "lint": ["pnpm", "lint"],
