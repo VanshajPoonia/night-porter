@@ -29,6 +29,9 @@ Rules:
 - Lead with what went wrong. Be honest about failures.
 - Use only facts from the input. Never write a number that is not in the facts.
 - Never write tables or lists. One or two short sentences per note.
+- Every list in the report is complete. Never say a list is cut or only partly named.
+- Say pushed or on the pull request only for the jobs counted as on the pull request.
+- Never write a dollar amount.
 
 Answer with JSON only, no other text:
 {"headline":"<one line>","notes":{"didntMakeIt":"...","ready":"...","leftForPerson":"...","flakeWatch":"...","interruptions":"...","stats":"..."},"tomorrow":["<suggestion>","<suggestion>"]}`;

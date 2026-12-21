@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { functionModel } from "@future-agi/omega-core/testing";
@@ -9,6 +9,7 @@ import { nightDir, runDir } from "../src/config.ts";
 import type { Config } from "../src/config.ts";
 import { appendJob } from "../src/journal.ts";
 import { buildFacts } from "../src/report/facts.ts";
+import { CLERK_INSTRUCTIONS } from "../src/omega/agents.ts";
 import { factsBrief, runHandover } from "../src/omega/handover.ts";
 import type { HandoverResult } from "../src/omega/handover.ts";
 import { createRunLog } from "../src/runlog.ts";
@@ -127,14 +128,45 @@ test("the facts brief reads as the plain lines the Clerk is told about", () => {
   withNight((cfg) => {
     const brief = factsBrief(buildFacts(cfg, NIGHT));
     assert.ok(brief.startsWith(`Night ${NIGHT} on `));
-    assert.ok(brief.includes("Jobs that made it: 1. bump zod\n"));
+    assert.ok(brief.includes("Jobs committed: 1. On the pull request: 1. Waiting on the local branch: 0. bump zod\n"));
     assert.ok(brief.includes("Jobs that did not: 4. fix lint (failed: check lint is red); "));
     assert.ok(brief.includes("Pull request: #12. SonarQube gate on it: not computed yet."));
-    assert.ok(brief.includes("Left for a person: 0 items."));
+    assert.ok(brief.includes("Left for a person: 0 items, all of them listed in the report."));
     assert.ok(brief.includes("Flake watch: 0 flaky in 192 test runs over 2 samples."));
-    assert.ok(brief.includes("Interruptions: 1 resumes, 1 gaps over 25 minutes, 1 model notes."));
-    assert.ok(brief.endsWith("On duty from 2026-12-19T01:00:00+05:30 to 2026-12-19T01:40:00+05:30, 1 rounds."));
+    assert.ok(brief.includes("Interruptions: 1 resumes, 1 model notes."));
+    assert.ok(brief.endsWith("Left for a person: 0 items, all of them listed in the report."));
   });
+});
+
+test("the brief gives the whole left list, the length of each gap and no dollar amount", () => {
+  withNight((cfg) => {
+    const left = Array.from({ length: 19 }, (_, i) => ({ what: `left item ${i}`, why: `reason ${i}` }));
+    const round = join(nightDir(cfg, NIGHT), "round-01");
+    mkdirSync(round, { recursive: true });
+    writeFileSync(join(round, "candidates.json"), JSON.stringify({ candidates: [], left }));
+    const brief = factsBrief(buildFacts(cfg, NIGHT));
+    assert.ok(brief.includes("Left for a person: 19 items, all of them listed in the report."));
+    for (const item of left) assert.ok(brief.includes(item.what), item.what);
+    assert.ok(brief.includes("On the pull request: "));
+    assert.ok(brief.includes("Waiting on the local branch: "));
+  });
+});
+
+test("the brief has the gap with its length and no dollar amount", () => {
+  withNight((cfg) => {
+    appendJob(nightDir(cfg, NIGHT), job({ title: "bump zod" }), PLAIN);
+    const log = ["2026-12-19T01:00:00+05:30 [shift] night starts", "2026-12-19T01:10:00+05:30 [round 1] step", "2026-12-19T01:40:00+05:30 [round 1] round 1 done"];
+    mkdirSync(runDir(cfg, NIGHT), { recursive: true });
+    writeFileSync(join(runDir(cfg, NIGHT), "run.log"), `${log.join("\n")}\n`);
+    const brief = factsBrief(buildFacts(cfg, NIGHT));
+    assert.ok(brief.includes("Gap: 30 min from 2026-12-19T01:10:00+05:30 to 2026-12-19T01:40:00+05:30."));
+    assert.ok(brief.includes("Spend: in the stats table only, do not quote it."));
+    assert.ok(!brief.includes("$"));
+  }, false);
+});
+
+test("the Clerk is told never to write a dollar amount", () => {
+  assert.ok(CLERK_INSTRUCTIONS.includes("Never write a dollar amount."));
 });
 
 test("the Clerk sees only scrubbed facts", async () => {

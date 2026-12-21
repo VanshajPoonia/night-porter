@@ -12,7 +12,6 @@ import {
 } from "@future-agi/omega-core";
 import type { AgentWorkflow, JsonObject, ModelProvider, ToolDefinition } from "@future-agi/omega-core";
 import type { Config } from "../config.ts";
-import { formatUsd } from "../ledger.ts";
 import { writeReport } from "../report/deliver.ts";
 import { buildFacts } from "../report/facts.ts";
 import type { ReportFacts } from "../report/facts.ts";
@@ -41,7 +40,6 @@ type Args = Record<string, unknown>;
 const BRIEF_LIMIT = 3000;
 const CUT_MARK = "[cut]";
 const REASON_LIMIT = 160;
-const LEFT_SHOWN = 5;
 const NO_ANSWER_NOTE = "the Clerk gave no usable answer, so these notes are plain";
 
 function oneLine(text: string): string {
@@ -58,33 +56,35 @@ function failedEntry(record: ReportFacts["notMade"][number]): string {
 }
 
 function jobLines(facts: ReportFacts): string[] {
-  const { committed, notMade } = facts;
+  const { committed, notMade, landed } = facts;
   return [
-    `Jobs that made it: ${committed.length}. ${listOrNone(committed.map((record) => oneLine(record.title)))}`,
+    `Jobs committed: ${landed.committed}. On the pull request: ${landed.pushed}. Waiting on the local branch: ${landed.waiting}. ${listOrNone(committed.map((record) => oneLine(record.title)))}`,
     `Jobs that did not: ${notMade.length}. ${listOrNone(notMade.map(failedEntry))}`
   ];
 }
 
 function prLines(facts: ReportFacts): string[] {
-  const left = facts.left.slice(0, LEFT_SHOWN).map((item) => oneLine(item.what));
-  return [
-    `Pull request: ${facts.pr === null ? "none yet" : `#${facts.pr.number}`}. SonarQube gate on it: ${facts.prGate?.status ?? "not computed yet"}.`,
-    `Left for a person: ${facts.left.length} items. ${left.join("; ")}`.trimEnd()
-  ];
+  return [`Pull request: ${facts.pr === null ? "none yet" : `#${facts.pr.number}`}. SonarQube gate on it: ${facts.prGate?.status ?? "not computed yet"}.`];
+}
+
+function leftLines(facts: ReportFacts): string[] {
+  const what = facts.left.map((item) => oneLine(item.what)).join("; ");
+  return [`Left for a person: ${facts.left.length} items, all of them listed in the report. ${what}`.trimEnd()];
 }
 
 function statLines(facts: ReportFacts): string[] {
-  const { flake, duty, spend } = facts;
+  const { flake, duty } = facts;
   return [
     `Flake watch: ${flake.flaky.length} flaky in ${flake.testRuns} test runs over ${flake.samples} samples.`,
-    `Interruptions: ${duty.resumes.length} resumes, ${duty.gapsOver25.length} gaps over 25 minutes, ${facts.modelNotes.length} model notes.`,
-    `Spend: ${formatUsd(spend.spentMicros)} of ${formatUsd(spend.capMicros)}.`,
+    `Interruptions: ${duty.resumes.length} resumes, ${facts.modelNotes.length} model notes.`,
+    ...duty.gapsOver25.map((gap) => `Gap: ${gap.minutes} min from ${gap.from} to ${gap.to}.`),
+    "Spend: in the stats table only, do not quote it.",
     `On duty from ${duty.from ?? "unknown"} to ${duty.to ?? "unknown"}, ${duty.rounds} rounds.`
   ];
 }
 
 export function factsBrief(facts: ReportFacts): string {
-  const lines = [`Night ${facts.night} on ${facts.repo}, branch ${facts.branch}.`, ...jobLines(facts), ...prLines(facts), ...statLines(facts)];
+  const lines = [`Night ${facts.night} on ${facts.repo}, branch ${facts.branch}.`, ...jobLines(facts), ...prLines(facts), ...statLines(facts), ...leftLines(facts)];
   const text = lines.join("\n");
   return text.length < BRIEF_LIMIT ? text : `${text.slice(0, BRIEF_LIMIT - CUT_MARK.length - 2)}\n${CUT_MARK}`;
 }
