@@ -11,6 +11,8 @@ function withFacts(body: (facts: ReportFacts) => void): void {
     const facts = buildFacts(cfg, NIGHT);
     facts.landed.pushed = 9;
     facts.duty.gapsOver25 = [{ from: "a", to: "b", minutes: 198 }];
+    facts.duty.asleepMinutes = 198;
+    facts.duty.spanMinutes = 478;
     facts.spend.spentMicros = 75_400;
     body(facts);
   });
@@ -47,6 +49,50 @@ test("a claim that a list is incomplete is always a problem", () => {
   });
 });
 
+test("nearby wordings of a wrong gap, dollar figure or pushed count are problems", () => {
+  withFacts((facts) => {
+    for (const text of [
+      "the gap was 25 min",
+      "a 25 minute pause",
+      "slept 25 minutes",
+      "a 25-minute gap",
+      "$0.07 spent in all",
+      "twenty six jobs pushed",
+      "26 commits landed"
+    ]) {
+      assert.ok(problemIn(facts, text) !== null, text);
+    }
+  });
+});
+
+test("true wordings of a gap, dollar figure or pushed count are not problems", () => {
+  withFacts((facts) => {
+    for (const text of [
+      "a gap of 3h18m",
+      "a gap of 3 hours 18 minutes",
+      "a gap of 3 hours and 18 minutes",
+      "ran 7h58m with a 3h18m gap",
+      "round 3 pushed the branch",
+      "Nine jobs pushed",
+      "5 rounds in 12 minutes",
+      "spent $0.08",
+      "spent $0.0754 of $2",
+      "3 hits and 3 miles"
+    ]) {
+      assert.equal(problemIn(facts, text), null, text);
+    }
+  });
+});
+
+test("with no gaps in the facts, a gap length is a problem and no gap is not", () => {
+  withFacts((facts) => {
+    facts.duty.gapsOver25 = [];
+    facts.duty.asleepMinutes = 0;
+    assert.ok(problemIn(facts, "a gap of 25 minutes") !== null);
+    assert.equal(problemIn(facts, "there was no gap"), null);
+  });
+});
+
 test("guardProse swaps a bad headline, drops a bad note and bad tomorrow items, and lists each drop", () => {
   withFacts((facts) => {
     const plain: ReportProse = { headline: "plain headline", notes: {}, tomorrow: ["plain tomorrow"] };
@@ -62,7 +108,7 @@ test("guardProse swaps a bad headline, drops a bad note and bad tomorrow items, 
     assert.deepEqual(guarded.tomorrow, ["plain tomorrow"]);
     assert.deepEqual(dropped, [
       `the Clerk's headline was dropped: it said "26 jobs landed", the facts do not agree`,
-      `the Clerk's interruptions note was dropped: it said "gap of 25", the facts do not agree`,
+      `the Clerk's interruptions note was dropped: it said "25 minutes", the facts do not agree`,
       `the Clerk's tomorrow item was dropped: it said "26 jobs pushed", the facts do not agree`
     ]);
   });

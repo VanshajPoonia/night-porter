@@ -1,4 +1,3 @@
-import { formatUsd } from "../ledger.ts";
 import type { SectionKey } from "../omega/agents.ts";
 import type { ReportFacts } from "./facts.ts";
 import type { ReportProse } from "./render.ts";
@@ -15,9 +14,10 @@ const NUMBER_WORDS = [
   "twenty-one", "twenty-two", "twenty-three", "twenty-four", "twenty-five", "twenty-six", "twenty-seven", "twenty-eight", "twenty-nine", "thirty"
 ] as const;
 
-const PUSHED_CLAIM = /(\d+) (?:jobs? )?(?:landed|pushed|merged)/g;
-const GAP_CLAIM = /gap of (\d+)|(\d+)[- ]min(?:ute)?s? gap/g;
-const DOLLAR_CLAIM = /\$\d+\.\d{4}/g;
+const PUSHED_CLAIM = /(?<!round )(\d+) (?:(?:jobs?|commits?|changes?|fixes|bumps?) )?(?:landed|pushed|merged)/g;
+const GAP_WORD = /\b(?:gaps?|pause[sd]?|asleep|slept|sleep|sleeping)\b/;
+const DURATION = /(\d+)[\s-]*h(?:ours?)?(?:[\s,]*(?:and\s+)?(\d+)[\s-]*m(?:in(?:ute)?s?)?)?(?![a-z])|(\d+)[\s-]*m(?:in(?:ute)?s?)?(?![a-z])/g;
+const DOLLAR_CLAIM = /\$\d+(?:\.\d+)?/g;
 // The verbs include "names", "lists" and "shows" so "only names five of them" is caught.
 const CUT_LIST_CLAIM = /\bonly\b[^.]{0,60}\b(?:names?|named|lists?|listed|shows?|shown)\b|\bnot (?:all )?(?:named|listed|shown)\b/;
 
@@ -29,7 +29,8 @@ function escapeRegex(text: string): string {
 const NUMBER_WORD = new RegExp(`\\b(?:${[...NUMBER_WORDS].sort((a, b) => b.length - a.length).map(escapeRegex).join("|")})\\b`, "g");
 
 function withDigits(lower: string): string {
-  return lower.replace(NUMBER_WORD, (word) => String(NUMBER_WORDS.indexOf(word as (typeof NUMBER_WORDS)[number])));
+  const hyphenated = lower.replace(/\b(twenty|thirty) (one|two|three|four|five|six|seven|eight|nine)\b/g, "$1-$2");
+  return hyphenated.replace(NUMBER_WORD, (word) => String(NUMBER_WORDS.indexOf(word as (typeof NUMBER_WORDS)[number])));
 }
 
 function pushedProblem(facts: ReportFacts, text: string): string | null {
@@ -39,19 +40,38 @@ function pushedProblem(facts: ReportFacts, text: string): string | null {
   return null;
 }
 
+function minutesOf(match: RegExpMatchArray): number {
+  if (match[3] !== undefined) return Number(match[3]);
+  return Number(match[1]) * 60 + Number(match[2] ?? 0);
+}
+
+function allowedMinutes(facts: ReportFacts): number[] {
+  const { gapsOver25, asleepMinutes, spanMinutes } = facts.duty;
+  return [...gapsOver25.map((gap) => gap.minutes), asleepMinutes, spanMinutes, spanMinutes - asleepMinutes];
+}
+
 function gapProblem(facts: ReportFacts, text: string): string | null {
-  const known = facts.duty.gapsOver25.map((gap) => gap.minutes);
-  for (const match of text.matchAll(GAP_CLAIM)) {
-    if (!known.includes(Number(match[1] ?? match[2]))) return match[0];
+  const allowed = allowedMinutes(facts);
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    if (!GAP_WORD.test(sentence)) continue;
+    for (const match of sentence.matchAll(DURATION)) {
+      if (!allowed.includes(minutesOf(match))) return match[0].trim();
+    }
   }
   return null;
 }
 
+function decimalsOf(claim: string): number {
+  return claim.split(".")[1]?.length ?? 0;
+}
+
 function dollarProblem(facts: ReportFacts, text: string): string | null {
   const { spend } = facts;
-  const known = [spend.spentMicros, spend.capMicros, ...spend.byModel.map((row) => row.micros)].map(formatUsd);
+  const known = [spend.spentMicros, spend.capMicros, ...spend.byModel.map((row) => row.micros)].map((micros) => micros / 1_000_000);
   for (const match of text.matchAll(DOLLAR_CLAIM)) {
-    if (!known.includes(match[0])) return match[0];
+    const number = match[0].slice(1);
+    const places = decimalsOf(number);
+    if (!known.some((figure) => Number(number).toFixed(places) === figure.toFixed(places))) return match[0];
   }
   return null;
 }
