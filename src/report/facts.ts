@@ -37,6 +37,7 @@ export interface ReportFacts {
   modelNotes: { round: number; note: string }[];
   pushProblems: { round: number; note: string }[];
   clerk: string | null;
+  clerkDrops: string[];
   spend: {
     capMicros: number;
     spentMicros: number;
@@ -264,6 +265,7 @@ export function buildFacts(cfg: Config, night: string): ReportFacts {
     modelNotes: [...model, ...notes],
     pushProblems: push,
     clerk: null,
+    clerkDrops: [],
     spend
   };
 }

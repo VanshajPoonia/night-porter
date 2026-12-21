@@ -135,6 +135,7 @@ function interruptionItems(facts: ReportFacts): string[] {
     ...duty.resumes.map((text) => `- Resumed: ${oneLine(text)}`),
     ...duty.gapsOver25.map((gap) => `- Gap of ${gap.minutes} min from ${gap.from} to ${gap.to}.`),
     ...[...facts.modelNotes, ...facts.pushProblems].map((item) => `- Round ${item.round}: ${oneLine(item.note)}`),
+    ...facts.clerkDrops.map((drop) => `- The Clerk: ${oneLine(drop)}`),
     ...(facts.clerk === null ? [] : [`- The Clerk: ${oneLine(facts.clerk)}`])
   ];
 }

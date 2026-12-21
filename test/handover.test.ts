@@ -55,6 +55,20 @@ test("the Clerk's prose goes into the report", async () => {
   });
 });
 
+test("a false claim in the Clerk's prose is dropped and the report says so", async () => {
+  await withNight(async (cfg) => {
+    const answer = JSON.stringify({ headline: "26 jobs landed.", notes: { interruptions: "There was one gap of 25 minutes." }, tomorrow: TOMORROW });
+    const result = await handover(cfg, clerkModel(() => answer));
+    const text = reportOf(cfg);
+    assert.equal(result.clerk, "ok");
+    assert.equal(result.headline, PLAIN_HEADLINE);
+    assert.ok(text.includes(`${PLAIN_HEADLINE}\n`));
+    assert.ok(!text.includes("one gap of 25 minutes"));
+    assert.ok(text.includes("- The Clerk: the Clerk's headline was dropped"));
+    assert.ok(text.includes("- The Clerk: the Clerk's interruptions note was dropped"));
+  });
+});
+
 test("a bad Clerk answer gives the plain report", async () => {
   await withNight(async (cfg) => {
     const result = await handover(cfg, clerkModel(() => "Dear team"));

@@ -15,6 +15,7 @@ import type { Config } from "../config.ts";
 import { writeReport } from "../report/deliver.ts";
 import { buildFacts } from "../report/facts.ts";
 import type { ReportFacts } from "../report/facts.ts";
+import { guardProse } from "../report/proseGuard.ts";
 import { assertEveryFailureListed, plainProse, renderReport } from "../report/render.ts";
 import type { ReportProse } from "../report/render.ts";
 import type { RunLog } from "../runlog.ts";
@@ -115,7 +116,10 @@ function proseFor(facts: ReportFacts, answer: unknown): ReportProse {
     facts.clerk = NO_ANSWER_NOTE;
     return plain;
   }
-  return { headline: parsed.headline, notes: parsed.notes, tomorrow: parsed.tomorrow.length > 0 ? parsed.tomorrow : plain.tomorrow };
+  const prose = { headline: parsed.headline, notes: parsed.notes, tomorrow: parsed.tomorrow.length > 0 ? parsed.tomorrow : plain.tomorrow };
+  const guarded = guardProse(facts, prose, plain);
+  facts.clerkDrops = guarded.dropped;
+  return guarded.prose;
 }
 
 function writeFinal(ctx: HandoverContext, facts: ReportFacts, prose: ReportProse): string {
