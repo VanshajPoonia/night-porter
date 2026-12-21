@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
-import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { main } from "../src/cli.ts";
 import { nightDir, runDir } from "../src/config.ts";
 import type { Config } from "../src/config.ts";
 import { appendJob, appendRound, readRounds } from "../src/journal.ts";
 import type { RoundRecord } from "../src/journal.ts";
+import { planPath } from "../src/jobs/runJob.ts";
 import { formatUsd } from "../src/ledger.ts";
 import { writeReport } from "../src/report/deliver.ts";
 import { buildFacts } from "../src/report/facts.ts";
@@ -187,6 +188,44 @@ test("with no waiting jobs the plain headline is unchanged", () => {
     const facts = buildFacts(cfg, NIGHT);
     assert.equal(facts.landed.waiting, 0);
     assert.equal(plainProse(facts).headline, "1 of 5 jobs made it. 4 did not, see below.");
+  });
+});
+
+function writePlan(dir: string, round: number, skipped: { id: string; why: string }[]): void {
+  const file = planPath(dir, round);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, JSON.stringify({ night: NIGHT, round, source: "foreman", jobs: [], skipped, baseTip: "b", createdAt: "2026-12-18T20:00:00Z" }));
+}
+
+test("Left for a person drops a skip that a later round did and lists a repeat once", () => {
+  withNight((cfg) => {
+    const dir = nightDir(cfg, NIGHT);
+    writePlan(dir, 1, [{ id: "sonar-fix/a", why: "first" }, { id: "sonar-fix/b", why: "first" }]);
+    writePlan(dir, 2, [{ id: "sonar-fix/b", why: "later" }]);
+    appendJob(dir, job({ round: 2, slot: 3, id: "sonar-fix/a", status: "committed" }), PLAIN);
+    const { left } = buildFacts(cfg, NIGHT);
+    assert.equal(left.filter((item) => item.what === "sonar-fix/a").length, 0);
+    const b = left.filter((item) => item.what === "sonar-fix/b");
+    assert.equal(b.length, 1);
+    assert.equal(b[0].why, "the Foreman skipped it: later");
+  });
+});
+
+test("Left for a person leaves out a skipped id whose job failed", () => {
+  withNight((cfg) => {
+    const dir = nightDir(cfg, NIGHT);
+    writePlan(dir, 1, [{ id: "sonar-fix/c", why: "first" }]);
+    appendJob(dir, job({ round: 1, slot: 3, id: "sonar-fix/c", status: "failed", reason: "check lint is red" }), PLAIN);
+    assert.equal(buildFacts(cfg, NIGHT).left.some((item) => item.what === "sonar-fix/c"), false);
+  });
+});
+
+test("Left for a person keeps a candidate with no job record", () => {
+  withNight((cfg) => {
+    const dir = nightDir(cfg, NIGHT);
+    mkdirSync(join(dir, "round-01"), { recursive: true });
+    writeFileSync(join(dir, "round-01", "candidates.json"), JSON.stringify({ candidates: [], left: [{ what: "src/field.ts", why: "too big" }] }));
+    assert.deepEqual(buildFacts(cfg, NIGHT).left, [{ what: "src/field.ts", why: "too big" }]);
   });
 });
 

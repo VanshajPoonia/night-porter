@@ -190,19 +190,26 @@ function checksOf(newest: Observations | undefined): ReportFacts["prChecks"] {
   return { pass, fail, pending };
 }
 
-function readLeft(dir: string, notes: Note[]): LeftForPerson[] {
+// One item per what: a later why replaces the earlier one and the first position stays.
+function addOnce(map: Map<string, LeftForPerson>, item: LeftForPerson): void {
+  map.set(item.what, item);
+}
+
+function readLeft(dir: string, notes: Note[], handled: ReadonlySet<string>): LeftForPerson[] {
   const folders = attempt(notes, "round folders", [], () => listNumbered(dir, ROUND_FOLDER));
-  const left: LeftForPerson[] = [];
-  for (let i = folders.length - 1; i >= 0 && left.length === 0; i -= 1) {
+  const map = new Map<string, LeftForPerson>();
+  for (let i = folders.length - 1; i >= 0 && map.size === 0; i -= 1) {
     const file = join(folders[i].name, "candidates.json");
     const set = attempt(notes, file, null, () => readJsonFile<{ left?: LeftForPerson[] }>(join(dir, file)));
-    if (set !== null) left.push(...(set.left ?? []));
+    for (const item of set?.left ?? []) addOnce(map, item);
   }
   for (const { name, n } of folders) {
     const plan = attempt(notes, join(name, "plan.json"), null, () => readJsonFile<RoundPlan>(planPath(dir, n)));
-    for (const skipped of plan?.skipped ?? []) left.push({ what: skipped.id, why: `the Foreman skipped it: ${skipped.why}` });
+    for (const skipped of plan?.skipped ?? []) {
+      if (!handled.has(skipped.id)) addOnce(map, { what: skipped.id, why: `the Foreman skipped it: ${skipped.why}` });
+    }
   }
-  return left;
+  return [...map.values()];
 }
 
 function emptySpend(cfg: Config): ReportFacts["spend"] {
@@ -229,13 +236,15 @@ export function buildFacts(cfg: Config, night: string): ReportFacts {
   const rounds = attempt(notes, "rounds.jsonl", [], () => readRounds(dir));
   const { model, push } = roundNotes(rounds);
   const lines = attempt(notes, "run.log", [], () => readLogLines(join(runDir(cfg, night), "run.log")));
-  const jobs = splitJobs(attempt(notes, "jobs.jsonl", [], () => readJobs(dir)));
+  const records = attempt(notes, "jobs.jsonl", [], () => readJobs(dir));
+  const handled = new Set(latestByJob(records).keys());
+  const jobs = splitJobs(records);
   const pushes = attempt(notes, "pushes.json", [], () => readJsonFile<PushRecord[]>(pushesPath(dir)) ?? []);
   const waiting = attempt(notes, "tip.json", false, () => isWaiting(dir, pushes));
   const observations = readObservations(dir, notes);
   const newest = observations[observations.length - 1];
   const pr = attempt(notes, "pr.json", null, () => readJsonFile<PrRecord>(prPath(dir)));
-  const left = readLeft(dir, notes);
+  const left = readLeft(dir, notes, handled);
   const spend = attempt(notes, "ledger.json", emptySpend(cfg), () => spendOf(cfg, dir, night));
   return {
     night,
