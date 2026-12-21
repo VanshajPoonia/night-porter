@@ -15,6 +15,7 @@ export interface LogVerdict {
   gapFrom: Date | null;
   gapTo: Date | null;
   resumes: number;
+  wakes: number;
   reasons: string[];
 }
 
@@ -37,6 +38,7 @@ export function verifyLog(text: string): LogVerdict {
     else parsed.push(entry);
   }
   const resumes = parsed.filter((entry) => entry.text.startsWith("resuming round")).length;
+  const wakes = parsed.filter((entry) => entry.text.startsWith("woke after")).length;
   const first = parsed.length > 0 ? parsed[0].ts : null;
   const last = parsed.length > 0 ? parsed[parsed.length - 1].ts : null;
   const spanMs = first !== null && last !== null ? last.getTime() - first.getTime() : 0;
@@ -74,6 +76,7 @@ export function verifyLog(text: string): LogVerdict {
     gapFrom,
     gapTo,
     resumes,
+    wakes,
     reasons
   };
 }
@@ -93,6 +96,7 @@ export function formatVerdict(verdict: LogVerdict): string {
   }
   lines.push(`lines: ${verdict.lines} (${verdict.ignored} ignored)`);
   lines.push(`resumes: ${verdict.resumes}`);
+  lines.push(`wakes: ${verdict.wakes}`);
   lines.push(verdict.ok ? "verdict: ok" : `verdict: not ok: ${verdict.reasons.join("; ")}`);
   return `${lines.join("\n")}\n`;
 }

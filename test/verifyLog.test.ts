@@ -59,6 +59,25 @@ test("resume lines are counted", () => {
   assert.equal(verifyLog(text).resumes, 2);
 });
 
+test("woke after lines are counted", () => {
+  const text = heartbeats(range(0, 60)) + `${line(65, "woke after 5m")}\n${line(70, "woke after 5m")}\n`;
+  const verdict = verifyLog(text);
+  assert.equal(verdict.wakes, 2);
+  assert.match(formatVerdict(verdict), /^wakes: 2$/m);
+});
+
+test("a log with no woke after lines has zero wakes", () => {
+  const verdict = verifyLog(heartbeats(range(0, 60)));
+  assert.equal(verdict.wakes, 0);
+  assert.match(formatVerdict(verdict), /^wakes: 0$/m);
+});
+
+test("wakes is printed right after resumes", () => {
+  const text = formatVerdict(verifyLog(heartbeats(range(0, 60)))).split("\n");
+  const at = text.indexOf("resumes: 0");
+  assert.equal(text[at + 1], "wakes: 0");
+});
+
 test("a garbage line and a UTC line are ignored and do not break the result", () => {
   const text = `${heartbeats(range(0, 360))}garbage line\n2026-12-17T01:00:00Z [shift] utc line\n`;
   const verdict = verifyLog(text);
