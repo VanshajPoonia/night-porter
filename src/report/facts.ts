@@ -7,7 +7,7 @@ import { planPath } from "../jobs/runJob.ts";
 import type { RoundPlan } from "../jobs/runJob.ts";
 import type { LeftForPerson } from "../jobs/candidates.ts";
 import { latestByJob, readJobs, readNightInfo, readRounds, readTip } from "../journal.ts";
-import type { JobRecord } from "../journal.ts";
+import type { JobRecord, RoundRecord } from "../journal.ts";
 import { NightLedger } from "../ledger.ts";
 import type { Observations } from "../observe/index.ts";
 import { compareText } from "../observe/sort.ts";
@@ -29,6 +29,7 @@ export interface ReportFacts {
   pushes: number;
   maxPushes: number;
   waitingCommits: boolean;
+  landed: { committed: number; pushed: number; waiting: number; pushedIds: string[] };
   prGate: { status: string; failed: string[] } | null;
   prChecks: { pass: number; fail: number; pending: number } | null;
   left: LeftForPerson[];
@@ -112,6 +113,13 @@ function splitJobs(records: readonly JobRecord[]): { committed: JobRecord[]; not
     committed: latest.filter((record) => record.status === "committed"),
     notMade: latest.filter((record) => record.status === "failed" || record.status === "dropped" || record.status === "skipped")
   };
+}
+
+// A job is pushed when its round is at or before the last round that pushed the branch tip.
+function landedOf(committed: readonly JobRecord[], rounds: readonly RoundRecord[]): ReportFacts["landed"] {
+  const lastPushed = rounds.reduce((last, record) => (record.pushed === true && record.round > last ? record.round : last), 0);
+  const pushedIds = committed.filter((record) => record.round <= lastPushed).map((record) => record.id);
+  return { committed: committed.length, pushed: pushedIds.length, waiting: committed.length - pushedIds.length, pushedIds };
 }
 
 function roundNotes(rounds: ReturnType<typeof readRounds>): { model: Note[]; push: Note[] } {
@@ -239,6 +247,7 @@ export function buildFacts(cfg: Config, night: string): ReportFacts {
     pushes: pushes.length,
     maxPushes: cfg.target.limits.maxPushesPerNight,
     waitingCommits: waiting,
+    landed: landedOf(jobs.committed, rounds),
     prGate: gateOf(newest),
     prChecks: checksOf(newest),
     left,

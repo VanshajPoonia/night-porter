@@ -5,6 +5,8 @@ import { test } from "node:test";
 import { main } from "../src/cli.ts";
 import { nightDir, runDir } from "../src/config.ts";
 import type { Config } from "../src/config.ts";
+import { appendJob, appendRound, readRounds } from "../src/journal.ts";
+import type { RoundRecord } from "../src/journal.ts";
 import { formatUsd } from "../src/ledger.ts";
 import { writeReport } from "../src/report/deliver.ts";
 import { buildFacts } from "../src/report/facts.ts";
@@ -45,7 +47,7 @@ test("Ready for you has the pull request link and the job row", () => {
   withNight((cfg) => {
     const text = render(cfg);
     assert.ok(text.includes("Draft pull request: [#12](https://github.com/VanshajPoonia/spool/pull/12) on `nightshift/2026-12-18`."));
-    assert.ok(text.includes("| bump zod (`job_1`) | 2 | 14 | lint ok, typecheck ok, test ok |"));
+    assert.ok(text.includes("| bump zod (`job_1`) | 2 | 14 | lint ok, typecheck ok, test ok | yes |"));
     assert.ok(text.includes("SonarQube gate on the pull request: not computed yet."));
   });
 });
@@ -134,6 +136,57 @@ test("a corrupt middle line in rounds.jsonl still gives a report", () => {
     const text = render(cfg);
     assert.ok(text.includes("could not read rounds.jsonl"));
     assert.ok(text.includes("## Interruptions"));
+  });
+});
+
+function unpushedRound2(): RoundRecord {
+  return {
+    night: NIGHT,
+    round: 2,
+    at: "2026-12-18T22:00:00Z",
+    planSource: "foreman",
+    planNote: null,
+    inspector: "ok",
+    inspectorNote: null,
+    jobs: [],
+    pushed: false,
+    pushNote: null,
+    prNumber: 12
+  };
+}
+
+test("a committed job after the last push waits on the local branch", () => {
+  withNight((cfg) => {
+    const dir = nightDir(cfg, NIGHT);
+    appendRound(dir, unpushedRound2(), PLAIN);
+    appendJob(dir, job({ round: 2, id: "job_9", title: "later bump", status: "committed" }), PLAIN);
+    const facts = buildFacts(cfg, NIGHT);
+    assert.deepEqual(facts.landed, { committed: 2, pushed: 1, waiting: 1, pushedIds: ["job_1"] });
+    const text = render(cfg);
+    assert.ok(text.includes("Committed tonight: 2. On the pull request: 1. Waiting on the local branch: 1."));
+    const row = text.split("\n").find((line) => line.includes("(`job_9`)"));
+    assert.ok(row?.endsWith("| no |"), row);
+    assert.ok(text.includes("2 of 6 jobs made it. 1 are on the pull request, 1 wait on the local branch."));
+  });
+});
+
+test("with every round unpushed nothing is on the pull request", () => {
+  withNight((cfg) => {
+    const path = join(nightDir(cfg, NIGHT), "rounds.jsonl");
+    const unpushed = readRounds(nightDir(cfg, NIGHT)).map((record) => ({ ...record, pushed: false }));
+    writeFileSync(path, `${unpushed.map((record) => JSON.stringify(record)).join("\n")}\n`);
+    const { landed } = buildFacts(cfg, NIGHT);
+    assert.equal(landed.pushed, 0);
+    assert.equal(landed.waiting, landed.committed);
+    assert.deepEqual(landed.pushedIds, []);
+  });
+});
+
+test("with no waiting jobs the plain headline is unchanged", () => {
+  withNight((cfg) => {
+    const facts = buildFacts(cfg, NIGHT);
+    assert.equal(facts.landed.waiting, 0);
+    assert.equal(plainProse(facts).headline, "1 of 5 jobs made it. 4 did not, see below.");
   });
 });
 

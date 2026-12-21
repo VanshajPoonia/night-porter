@@ -30,7 +30,9 @@ export function plainProse(facts: ReportFacts): ReportProse {
   if (failed > 0) tomorrow.push("Look at the jobs under Didn't make it first.");
   tomorrow.push(facts.pr === null ? "Nothing waits for you." : "Review the draft pull request and merge what you like.");
   let headline = "A quiet night: no job was planned.";
-  if (made + failed > 0) headline = `${made} of ${made + failed} jobs made it.${failed === 0 ? " Nothing failed." : ` ${failed} did not, see below.`}`;
+  const { landed } = facts;
+  const onBranch = landed.waiting > 0 ? ` ${landed.pushed} are on the pull request, ${landed.waiting} wait on the local branch.` : "";
+  if (made + failed > 0) headline = `${made} of ${made + failed} jobs made it.${onBranch}${failed === 0 ? " Nothing failed." : ` ${failed} did not, see below.`}`;
   return { headline, notes: {}, tomorrow: tomorrow.slice(0, MAX_TOMORROW) };
 }
 
@@ -86,14 +88,16 @@ function checksText(record: JobRecord): string {
   return record.checks.length === 0 ? "none" : record.checks.map((check) => `${check.name} ${check.status}`).join(", ");
 }
 
-function jobRow(record: JobRecord): string {
+function jobRow(record: JobRecord, pushedIds: readonly string[]): string {
   const { diff } = record;
-  return `| ${cell(record.title)} (\`${record.id}\`) | ${diff === null ? "-" : diff.fileCount} | ${diff === null ? "-" : diff.changedLines} | ${checksText(record)} |`;
+  const onPr = pushedIds.includes(record.id) ? "yes" : "no";
+  return `| ${cell(record.title)} (\`${record.id}\`) | ${diff === null ? "-" : diff.fileCount} | ${diff === null ? "-" : diff.changedLines} | ${checksText(record)} | ${onPr} |`;
 }
 
 function readyTable(facts: ReportFacts): string[] {
   if (facts.committed.length === 0) return ["No job made it tonight."];
-  return ["", "| Job | Files | Lines | Checks |", "| --- | --- | --- | --- |", ...facts.committed.map(jobRow)];
+  const rows = facts.committed.map((record) => jobRow(record, facts.landed.pushedIds));
+  return ["", "| Job | Files | Lines | Checks | On PR |", "| --- | --- | --- | --- | --- |", ...rows];
 }
 
 function gateLine(facts: ReportFacts): string {
@@ -104,10 +108,11 @@ function gateLine(facts: ReportFacts): string {
 
 function ready(facts: ReportFacts, prose: ReportProse): string {
   const { pr, prChecks } = facts;
+  const { landed } = facts;
   const body = [pr === null ? "No pull request yet." : `Draft pull request: [#${pr.number}](${pr.url}) on \`${facts.branch}\`.`];
+  body.push(`Committed tonight: ${landed.committed}. On the pull request: ${landed.pushed}. Waiting on the local branch: ${landed.waiting}.`);
   body.push(...readyTable(facts), gateLine(facts));
   if (prChecks !== null) body.push(`Checks on the pull request: ${prChecks.pass} pass, ${prChecks.fail} fail, ${prChecks.pending} pending.`);
-  if (facts.waitingCommits) body.push(`Some commits are on the branch here but not pushed yet (push cap ${facts.maxPushes}).`);
   return section("Ready for you", prose, "ready", body);
 }
 
