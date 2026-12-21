@@ -30,7 +30,7 @@ export interface ReportFacts {
   night: string;
   repo: string;
   branch: string;
-  duty: { from: string | null; to: string | null; spanMinutes: number; rounds: number; resumes: string[]; gapsOver25: { from: string; to: string; minutes: number }[] };
+  duty: { from: string | null; to: string | null; spanMinutes: number; rounds: number; resumes: string[]; wakes: string[]; asleepMinutes: number; gapsOver25: { from: string; to: string; minutes: number }[] };
   committed: JobRecord[];
   notMade: JobRecord[];
   pr: PrRecord | null;
@@ -102,13 +102,16 @@ function dutyOf(lines: readonly ParsedRunLogLine[], rounds: number): Duty {
   const first = lines.length > 0 ? lines[0].ts : null;
   const last = lines.length > 0 ? lines[lines.length - 1].ts : null;
   const spanMs = first !== null && last !== null ? last.getTime() - first.getTime() : 0;
+  const gaps = gapsOf(lines);
   return {
     from: first === null ? null : formatIst(first),
     to: last === null ? null : formatIst(last),
     spanMinutes: Math.floor(spanMs / MS_PER_MINUTE),
     rounds,
     resumes: lines.filter((line) => line.text.startsWith("resuming round")).map((line) => line.text),
-    gapsOver25: gapsOf(lines)
+    wakes: lines.filter((line) => line.text.startsWith("woke after")).map((line) => line.text),
+    asleepMinutes: gaps.reduce((sum, gap) => sum + gap.minutes, 0),
+    gapsOver25: gaps
   };
 }
 

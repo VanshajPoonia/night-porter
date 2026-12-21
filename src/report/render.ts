@@ -145,6 +145,7 @@ function interruptionItems(facts: ReportFacts): string[] {
   const { duty } = facts;
   return [
     ...duty.resumes.map((text) => `- Resumed: ${oneLine(text)}`),
+    ...duty.wakes.map((text) => `- Woke: ${oneLine(text)}`),
     ...duty.gapsOver25.map((gap) => `- Gap of ${gap.minutes} min from ${gap.from} to ${gap.to}.`),
     ...collapseNotes(facts.modelNotes),
     ...collapseNotes(facts.pushProblems),
@@ -166,11 +167,19 @@ function modelRows(facts: ReportFacts): string[] {
   return ["", "| Model | Spend | Input tokens | Output tokens | Calls |", "| --- | --- | --- | --- | --- |", ...rows];
 }
 
+function asleepLine(duty: ReportFacts["duty"]): string {
+  const asleep = formatDuration(duty.asleepMinutes * MS_PER_MINUTE);
+  const awake = formatDuration((duty.spanMinutes - duty.asleepMinutes) * MS_PER_MINUTE);
+  return `Asleep for ${asleep} of that (gaps over 25 minutes in the run log), awake for ${awake}.`;
+}
+
 function shiftStats(facts: ReportFacts, prose: ReportProse): string {
   const { duty, spend } = facts;
   const unknown = spend.unknown > 0 ? ` ${spend.unknown} sessions had no cost in their result.` : "";
+  const asleep = duty.asleepMinutes > 0 ? [asleepLine(duty)] : [];
   const body = [
     `On duty from ${duty.from ?? "unknown"} to ${duty.to ?? "unknown"} (${formatDuration(duty.spanMinutes * MS_PER_MINUTE)}), ${duty.rounds} rounds, ${spend.tirionSessions} Tirion sessions.`,
+    ...asleep,
     `Spend: ${formatUsd(spend.spentMicros)} of the ${formatUsd(spend.capMicros)} night cap.${unknown}`,
     ...modelRows(facts)
   ];

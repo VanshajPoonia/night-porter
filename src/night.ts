@@ -21,9 +21,11 @@ import { createTirionRunner } from "./omega/tirion.ts";
 import { createRunLog, formatIst } from "./runlog.ts";
 import type { RunLog } from "./runlog.ts";
 import type { Scrubber } from "./scrub.ts";
+import { formatDuration } from "./verifyLog.ts";
 
 export const LAST_ROUND_MARGIN_MS = 30 * 60_000;
 export const HEARTBEAT_MS = 10 * 60_000;
+export const WAKE_SLACK_MS = 5 * 60_000;
 
 const MS_PER_HOUR = 3_600_000;
 const MS_PER_MINUTE = 60_000;
@@ -163,9 +165,21 @@ async function runRounds(shift: Shift): Promise<void> {
   if (!shift.state.stopped) shift.log.line("last round margin reached, no new rounds");
 }
 
+// The run log line for a heartbeat that came late because the machine slept, or null.
+export function wakeLine(lastMs: number, nowMs: number, heartbeatMs: number): string | null {
+  const gap = nowMs - lastMs;
+  if (gap <= heartbeatMs + WAKE_SLACK_MS) return null;
+  return `woke after ${formatDuration(gap)} without a heartbeat, last beat at ${formatIst(new Date(lastMs))}`;
+}
+
 function startHeartbeat(shift: Shift): NodeJS.Timeout {
   const { log, state } = shift;
+  let last = shift.deps.now().getTime();
   const timer = setInterval(() => {
+    const now = shift.deps.now().getTime();
+    const wake = wakeLine(last, now, shift.deps.heartbeatMs);
+    if (wake !== null) log.line(wake);
+    last = now;
     if (state.running !== null) log.line(`heartbeat: round ${state.running} running`);
     else if (state.nextAt !== null) log.line(`heartbeat: next round at ${formatIst(state.nextAt)}`);
   }, shift.deps.heartbeatMs);

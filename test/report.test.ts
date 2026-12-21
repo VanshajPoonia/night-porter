@@ -78,6 +78,29 @@ test("Shift stats show the spend and one row per model", () => {
   });
 });
 
+test("Shift stats state the asleep time from the gaps", () => {
+  withNight((cfg) => {
+    assert.ok(render(cfg).includes("Asleep for 30m of that (gaps over 25 minutes in the run log), awake for 10m."));
+  });
+});
+
+test("a wake line in the run log shows under Interruptions", () => {
+  withNight((cfg) => {
+    appendFileSync(
+      join(runDir(cfg, NIGHT), "run.log"),
+      "2026-12-19T01:40:30+05:30 [shift] woke after 30m without a heartbeat, last beat at 2026-12-19T01:10:00+05:30\n"
+    );
+    const text = render(cfg);
+    assert.ok(text.includes("- Woke: woke after 30m"));
+  });
+});
+
+test("an empty night has no Asleep line", () => {
+  withNight((cfg) => {
+    assert.ok(!render(cfg).includes("Asleep for"));
+  }, false);
+});
+
 test("an empty night still renders every section", () => {
   withNight((cfg) => {
     const text = render(cfg);
