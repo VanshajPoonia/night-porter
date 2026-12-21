@@ -250,7 +250,8 @@ export async function main(argv: string[], io: CliIo, deps: CliDeps = {}): Promi
         exec: deps.exec ?? createExec(),
         env,
         fetch: deps.fetch ?? fetch,
-        nodeVersion: deps.nodeVersion ?? process.version
+        nodeVersion: deps.nodeVersion ?? process.version,
+        platform: process.platform
       });
       io.out(scrubber.text(formatDoctor(checks)));
       return doctorExitCode(checks);

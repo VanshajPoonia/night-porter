@@ -79,7 +79,9 @@ function harness(tmp: string, extra: CliDeps = {}): Harness {
     { match: (cmd) => cmd === "pnpm", result: { stdout: "11.1.2\n" } },
     { match: (cmd) => cmd === "gh", result: { stdout: "Logged in\n" } },
     { match: (cmd, args) => cmd === cfg.tirionBin && args[0] === "--version", result: { stdout: "tirion 0.9.1\n" } },
-    { match: (cmd, args) => cmd === cfg.tirionBin && args[0] === "vortex", result: { code: 1, stdout: "Vortex is off\n" } }
+    { match: (cmd, args) => cmd === cfg.tirionBin && args[0] === "vortex", result: { code: 1, stdout: "Vortex is off\n" } },
+    { match: (cmd) => cmd === "pmset", result: { stdout: "Now drawing from 'AC Power'\n" } },
+    { match: (cmd) => cmd === "ioreg", result: { stdout: '| |   "AppleClamshellState" = No\n' } }
   ]);
   const deps: CliDeps = {
     cfg,
@@ -135,7 +137,7 @@ test("doctor prints the lines and returns 0 with only a todo item", async () => 
     assert.equal(result.code, 0, result.out);
     assert.match(result.out, /^ok {4}node: v26\.11\.1$/m);
     assert.match(result.out, /^todo {2}vortex: not connected: Vortex is off$/m);
-    assert.ok(result.out.endsWith("doctor: 7 ok, 1 todo, 0 fail\n"));
+    assert.match(result.out, /, 0 fail\n$/);
   });
 });
 

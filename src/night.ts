@@ -258,7 +258,7 @@ export function realNightDeps(base: NightBase, exec: Exec): NightDeps {
   return {
     now: () => new Date(),
     sleep: (ms) => sleepFor(ms),
-    doctor: () => runDoctor({ cfg, exec, env, fetch, nodeVersion: process.version }),
+    doctor: () => runDoctor({ cfg, exec, env, fetch, nodeVersion: process.version, platform: process.platform }),
     prepare: () => prepareNightBranch({ cfg, exec, env }, night),
     round: (options) => realRound(base, exec, options),
     handover: (options) => realHandover(base, options),

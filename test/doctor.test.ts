@@ -21,6 +21,9 @@ interface Overrides {
   tirion?: Partial<ExecResult>;
   vortex?: Partial<ExecResult>;
   status?: Partial<ExecResult>;
+  pmset?: Partial<ExecResult>;
+  ioreg?: Partial<ExecResult>;
+  platform?: string;
   env?: Record<string, string | undefined>;
   fetch?: typeof fetch;
   nodeVersion?: string;
@@ -46,7 +49,12 @@ function script(cfg: Config, o: Overrides): ScriptEntry[] {
     },
     { match: (cmd, args) => cmd === "git" && isGit(args, "status"), result: { stdout: "", ...o.status } },
     { match: (cmd, args) => cmd === "git" && args.includes("--abbrev-ref"), result: { stdout: "main\n" } },
-    { match: (cmd, args) => cmd === "git" && args.includes("--short"), result: { stdout: "abc1234\n" } }
+    { match: (cmd, args) => cmd === "git" && args.includes("--short"), result: { stdout: "abc1234\n" } },
+    {
+      match: (cmd) => cmd === "pmset",
+      result: { stdout: "Now drawing from 'AC Power'\n -InternalBattery-0 (id=4242)\t100%; charged\n", ...o.pmset }
+    },
+    { match: (cmd) => cmd === "ioreg", result: { stdout: '| |   "AppleClamshellState" = No\n', ...o.ioreg } }
   ];
 }
 
@@ -61,7 +69,8 @@ async function setup(o: Overrides = {}): Promise<Setup> {
       exec: fake.exec,
       env: o.env ?? { NP_ANTHROPIC_API_KEY: KEY_VALUE },
       fetch: o.fetch ?? upFetch,
-      nodeVersion: o.nodeVersion ?? "v26.11.1"
+      nodeVersion: o.nodeVersion ?? "v26.11.1",
+      platform: o.platform ?? "darwin"
     };
     return { checks: await runDoctor(deps), calls: fake.calls };
   } finally {
@@ -79,19 +88,21 @@ test("all good: only vortex is a todo and the exit code is 0", async () => {
   const { checks } = await setup();
   assert.deepEqual(
     checks.map((item) => item.name),
-    ["node", "pnpm", "gh auth", "tirion", "vortex", "anthropic key", "sonarcloud", "clone"]
+    ["node", "pnpm", "gh auth", "tirion", "vortex", "anthropic key", "sonarcloud", "clone", "power", "lid"]
   );
   for (const item of checks) assert.equal(item.status, item.name === "vortex" ? "todo" : "ok", item.name);
   assert.equal(byName(checks, "vortex").detail, "not connected: Vortex is off in the settings for this folder");
   assert.equal(byName(checks, "node").detail, "v26.11.1");
   assert.equal(byName(checks, "clone").detail, "main at abc1234, clean");
+  assert.equal(byName(checks, "power").detail, "on AC power");
+  assert.equal(byName(checks, "lid").detail, "lid open");
   assert.equal(doctorExitCode(checks), 0);
   const text = formatDoctor(checks);
   assert.ok(text.endsWith("\n"));
   const lines = text.trimEnd().split("\n");
   assert.equal(lines[0], "ok    node: v26.11.1");
   assert.ok(lines[4].startsWith("todo  vortex: not connected: "));
-  assert.equal(lines.at(-1), "doctor: 7 ok, 1 todo, 0 fail");
+  assert.equal(lines.at(-1), "doctor: 9 ok, 1 todo, 0 fail");
 });
 
 test("the real vortex output names the reason from stderr", async () => {
@@ -127,7 +138,11 @@ const failures: [string, string, Overrides][] = [
   ["clone missing", "clone", { cloneExists: false }],
   ["clone dirty", "clone", { status: { stdout: " M src/a.ts\n" } }],
   ["clone git error", "clone", { status: { code: 128 } }],
-  ["node too old", "node", { nodeVersion: "v22.1.0" }]
+  ["node too old", "node", { nodeVersion: "v22.1.0" }],
+  ["on battery", "power", { pmset: { stdout: "Now drawing from 'Battery Power'\n" } }],
+  ["pmset fails", "power", { pmset: { code: 1 } }],
+  ["lid closed", "lid", { ioreg: { stdout: '"AppleClamshellState" = Yes\n' } }],
+  ["ioreg fails", "lid", { ioreg: { code: 1 } }]
 ];
 
 for (const [title, name, overrides] of failures) {
@@ -170,6 +185,24 @@ test("the clone check runs only status and two rev-parse calls", async () => {
   assert.equal(git[0].args[0], "--no-optional-locks");
 });
 
+test("on linux power and lid are todo and the exit code is 0", async () => {
+  const { checks } = await setup({ platform: "linux" });
+  assert.equal(byName(checks, "power").status, "todo");
+  assert.equal(byName(checks, "lid").status, "todo");
+  assert.equal(doctorExitCode(checks), 0);
+});
+
+test("ioreg with no clamshell line gives a lid todo", async () => {
+  const { checks } = await setup({ ioreg: { stdout: "nothing here\n" } });
+  assert.equal(byName(checks, "lid").status, "todo");
+  assert.equal(byName(checks, "lid").detail, "no lid found");
+});
+
+test("the pmset output is never copied into a detail", async () => {
+  const { checks } = await setup();
+  assert.ok(!formatDoctor(checks).includes("id=4242"));
+});
+
 test("vortex falls back to the first non empty line and to exit 0 as ok", async () => {
   const other = await setup({ vortex: { stdout: "\n  something else\nmore\n", stderr: "" } });
   assert.equal(byName(other.checks, "vortex").detail, "not connected: something else");
@@ -196,10 +229,10 @@ test("an unexpected error becomes a fail with its message", async () => {
   try {
     const cfg = loadConfig({ env: { NP_HOME: tmp } });
     const fake = createFakeExec([]);
-    const checks = await runDoctor({ cfg, exec: fake.exec, env: {}, fetch: upFetch, nodeVersion: "v26.0.0" });
+    const checks = await runDoctor({ cfg, exec: fake.exec, env: {}, fetch: upFetch, nodeVersion: "v26.0.0", platform: "darwin" });
     assert.equal(byName(checks, "pnpm").status, "fail");
     assert.match(byName(checks, "pnpm").detail, /no entry/);
-    assert.equal(checks.length, 8);
+    assert.equal(checks.length, 10);
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }

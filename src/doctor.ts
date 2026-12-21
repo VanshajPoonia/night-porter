@@ -16,11 +16,15 @@ export interface DoctorDeps {
   env: Record<string, string | undefined>;
   fetch: typeof fetch;
   nodeVersion: string;
+  platform: string;
 }
 
 const MIN_NODE_MAJOR = 24;
 const SONAR_STATUS_URL = "https://sonarcloud.io/api/system/status";
 const SONAR_TIMEOUT_MS = 15_000;
+const POWER_AC = "'AC Power'";
+const POWER_BATTERY = "'Battery Power'";
+const LID_PATTERN = /"AppleClamshellState" = (Yes|No)/;
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -110,6 +114,25 @@ async function checkSonar(fetchImpl: typeof fetch): Promise<DoctorCheck> {
   return check("sonarcloud", "fail", `status ${typeof status === "string" ? status : "unknown"}`);
 }
 
+async function checkPower(exec: Exec, platform: string): Promise<DoctorCheck> {
+  if (platform !== "darwin") return check("power", "todo", "not macOS, check power by hand");
+  const result = await exec.run("pmset", ["-g", "ps"]);
+  if (result.code !== 0) return check("power", "fail", "cannot read power state");
+  if (result.stdout.includes(POWER_AC)) return check("power", "ok", "on AC power");
+  if (result.stdout.includes(POWER_BATTERY)) return check("power", "fail", "on battery, plug in the charger");
+  return check("power", "fail", "power source unknown");
+}
+
+async function checkLid(exec: Exec, platform: string): Promise<DoctorCheck> {
+  if (platform !== "darwin") return check("lid", "todo", "not macOS, check the lid by hand");
+  const result = await exec.run("ioreg", ["-r", "-k", "AppleClamshellState", "-d", "1"]);
+  if (result.code !== 0) return check("lid", "fail", "cannot read lid state");
+  const state = LID_PATTERN.exec(result.stdout)?.[1];
+  if (state === "No") return check("lid", "ok", "lid open");
+  if (state === "Yes") return check("lid", "fail", "lid closed, open it");
+  return check("lid", "todo", "no lid found");
+}
+
 function gitFailure(result: ExecResult): boolean {
   return result.code !== 0;
 }
@@ -136,7 +159,9 @@ export async function runDoctor(deps: DoctorDeps): Promise<DoctorCheck[]> {
     await guarded("vortex", () => checkVortex(cfg, exec)),
     await guarded("anthropic key", () => checkKey(cfg, env)),
     await guarded("sonarcloud", () => checkSonar(deps.fetch)),
-    await guarded("clone", () => checkClone(cfg, exec))
+    await guarded("clone", () => checkClone(cfg, exec)),
+    await guarded("power", () => checkPower(exec, deps.platform)),
+    await guarded("lid", () => checkLid(exec, deps.platform))
   ];
 }
 
