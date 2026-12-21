@@ -18,6 +18,14 @@ import type { ParsedRunLogLine } from "../runlog.ts";
 import { readJsonFile } from "../statefiles.ts";
 import { MAX_GAP_MS } from "../verifyLog.ts";
 
+export interface ModelRow {
+  model: string;
+  micros: number;
+  inputTokens: number;
+  outputTokens: number;
+  calls: number;
+}
+
 export interface ReportFacts {
   night: string;
   repo: string;
@@ -43,7 +51,7 @@ export interface ReportFacts {
     spentMicros: number;
     unknown: number;
     tirionSessions: number;
-    byModel: { model: string; micros: number; inputTokens: number; outputTokens: number; calls: number }[];
+    byModel: ModelRow[];
   };
 }
 
@@ -217,11 +225,23 @@ function emptySpend(cfg: Config): ReportFacts["spend"] {
   return { capMicros: Math.round(cfg.target.limits.nightCapUsd * MICROS_PER_USD), spentMicros: 0, unknown: 0, tirionSessions: 0, byModel: [] };
 }
 
+export function mergeModels(rows: readonly ModelRow[]): ModelRow[] {
+  const merged = new Map<string, ModelRow>();
+  for (const row of rows) {
+    const model = row.model.slice(row.model.lastIndexOf(":") + 1);
+    const sum = merged.get(model) ?? { model, micros: 0, inputTokens: 0, outputTokens: 0, calls: 0 };
+    sum.micros += row.micros;
+    sum.inputTokens += row.inputTokens;
+    sum.outputTokens += row.outputTokens;
+    sum.calls += row.calls;
+    merged.set(model, sum);
+  }
+  return [...merged.values()].sort((a, b) => compareText(a.model, b.model));
+}
+
 function spendOf(cfg: Config, dir: string, night: string): ReportFacts["spend"] {
   const ledger = NightLedger.open(join(dir, "ledger.json"), { capUsd: cfg.target.limits.nightCapUsd, night });
-  const byModel = Object.entries(ledger.byModel())
-    .map(([model, totals]) => ({ model, ...totals }))
-    .sort((a, b) => compareText(a.model, b.model));
+  const byModel = mergeModels(Object.entries(ledger.byModel()).map(([model, totals]) => ({ model, ...totals })));
   return {
     capMicros: ledger.capMicros,
     spentMicros: ledger.spentMicros(),

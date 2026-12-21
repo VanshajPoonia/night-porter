@@ -10,8 +10,8 @@ import type { RoundRecord } from "../src/journal.ts";
 import { planPath } from "../src/jobs/runJob.ts";
 import { formatUsd } from "../src/ledger.ts";
 import { writeReport } from "../src/report/deliver.ts";
-import { buildFacts } from "../src/report/facts.ts";
-import { assertEveryFailureListed, hintFor, plainProse, renderReport } from "../src/report/render.ts";
+import { buildFacts, mergeModels } from "../src/report/facts.ts";
+import { assertEveryFailureListed, collapseNotes, hintFor, plainProse, renderReport } from "../src/report/render.ts";
 import { HOME, NIGHT, PLAIN, SCRUBBER, SECRET, job, withNight } from "./support/report-state.ts";
 
 const HEADINGS = ["## Didn't make it", "## Ready for you", "## Left for a person", "## Flake watch", "## Interruptions", "## Shift stats", "## Tomorrow"];
@@ -237,6 +237,26 @@ test("hintFor covers the remaining reasons", () => {
   assert.match(hint("no change"), /found nothing to change/);
   assert.match(hint("odd"), /Look at the run log/);
   assert.match(hint(null), /Look at the run log/);
+});
+
+const CAP_NOTE = "push cap of 3 reached, commits wait for the morning";
+
+test("collapseNotes joins a run of the same note on consecutive rounds", () => {
+  const notes = Array.from({ length: 12 }, (_, i) => ({ round: i + 4, note: CAP_NOTE }));
+  assert.deepEqual(collapseNotes(notes), [`- Rounds 4 to 15: ${CAP_NOTE}`]);
+});
+
+test("collapseNotes keeps a gap or a different note apart", () => {
+  assert.equal(collapseNotes([{ round: 4, note: CAP_NOTE }, { round: 6, note: CAP_NOTE }]).length, 2);
+  assert.deepEqual(collapseNotes([{ round: 4, note: "a" }, { round: 5, note: "b" }]), ["- Round 4: a", "- Round 5: b"]);
+});
+
+test("mergeModels folds a prefixed and a bare model name into one row", () => {
+  const rows = [
+    { model: "anthropic:claude-haiku-5-5", micros: 9_200, inputTokens: 39_026, outputTokens: 10_634, calls: 31 },
+    { model: "claude-haiku-5-5", micros: 66_200, inputTokens: 1_357_619, outputTokens: 28_028, calls: 21 }
+  ];
+  assert.deepEqual(mergeModels(rows), [{ model: "claude-haiku-5-5", micros: 75_400, inputTokens: 1_396_645, outputTokens: 38_662, calls: 52 }]);
 });
 
 test("report --no-clerk exits 0 and prints the path and headline", async () => {

@@ -129,12 +129,25 @@ function flakeWatch(facts: ReportFacts, prose: ReportProse): string {
   return section("Flake watch", prose, "flakeWatch", body);
 }
 
+export function collapseNotes(notes: readonly { round: number; note: string }[]): string[] {
+  const runs: { first: number; last: number; note: string }[] = [];
+  for (const item of notes) {
+    const run = runs[runs.length - 1];
+    if (run !== undefined && run.note === item.note && item.round === run.last + 1) run.last = item.round;
+    else runs.push({ first: item.round, last: item.round, note: item.note });
+  }
+  return runs.map((run) =>
+    run.first === run.last ? `- Round ${run.first}: ${oneLine(run.note)}` : `- Rounds ${run.first} to ${run.last}: ${oneLine(run.note)}`
+  );
+}
+
 function interruptionItems(facts: ReportFacts): string[] {
   const { duty } = facts;
   return [
     ...duty.resumes.map((text) => `- Resumed: ${oneLine(text)}`),
     ...duty.gapsOver25.map((gap) => `- Gap of ${gap.minutes} min from ${gap.from} to ${gap.to}.`),
-    ...[...facts.modelNotes, ...facts.pushProblems].map((item) => `- Round ${item.round}: ${oneLine(item.note)}`),
+    ...collapseNotes(facts.modelNotes),
+    ...collapseNotes(facts.pushProblems),
     ...facts.clerkDrops.map((drop) => `- The Clerk: ${oneLine(drop)}`),
     ...(facts.clerk === null ? [] : [`- The Clerk: ${oneLine(facts.clerk)}`])
   ];
