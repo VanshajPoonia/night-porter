@@ -86,6 +86,19 @@ test("prepareNightBranch a second time keeps the branch and does not fetch", asy
   });
 });
 
+test("prepareNightBranch puts a dirty night branch back to the journaled tip", async () => {
+  await withSetup(async (s) => {
+    const { cloneDir, baseSha } = s.fixture;
+    await prepareNightBranch(s.opts, NIGHT);
+    const tracked = gitIn(cloneDir, "ls-files").trim().split("\n")[0] ?? "";
+    writeFileSync(join(cloneDir, tracked), "half edited\n");
+    writeFileSync(join(cloneDir, "stray.txt"), "x\n");
+    await prepareNightBranch(s.opts, NIGHT);
+    assert.equal(gitIn(cloneDir, "status", "--porcelain").trim(), "");
+    assert.equal(gitIn(cloneDir, "rev-parse", "HEAD").trim(), baseSha);
+  });
+});
+
 test("prepareNightBranch refuses a dirty clone with no night info", async () => {
   await withSetup(async (s) => {
     writeFileSync(join(s.fixture.cloneDir, "stray.txt"), "x\n");

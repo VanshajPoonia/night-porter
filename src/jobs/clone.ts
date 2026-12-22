@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { assertInsideClone, nightBranch, nightDir } from "../config.ts";
 import type { Config } from "../config.ts";
 import type { Exec, ExecResult } from "../exec.ts";
-import { readNightInfo, writeNightInfo, writeTip } from "../journal.ts";
+import { readNightInfo, readTip, writeNightInfo, writeTip } from "../journal.ts";
 import type { NightInfo } from "../journal.ts";
 
 export class CloneError extends Error {
@@ -95,12 +95,15 @@ export async function installDeps(opts: CloneOptions, frozen: boolean): Promise<
   if (failed(result)) throw new CloneError(`pnpm install failed (exit ${result.code}): ${stderrTail(result)}`);
 }
 
-async function resumeNightBranch(opts: CloneOptions, branch: string): Promise<void> {
+async function resumeNightBranch(opts: CloneOptions, night: string, tip: string): Promise<void> {
+  const branch = nightBranch(opts.cfg, night);
   const current = await currentBranch(opts);
   if (current !== branch) {
     if (!(await isClean(opts))) throw new CloneError(`clone is on ${current} with uncommitted changes`);
     await git(opts, ["switch", branch]);
   }
+  // A killed job leaves half edited files, so a frozen install would fail on them.
+  if (!(await isClean(opts))) return resetClone(opts, night, tip);
   await installDeps(opts, true);
 }
 
@@ -133,7 +136,7 @@ export async function prepareNightBranch(opts: CloneOptions, night: string, now:
   await assertCloneRoot(opts);
   const info = readNightInfo(nightDir(opts.cfg, night));
   if (info === null) return startNightBranch(opts, night, now);
-  await resumeNightBranch(opts, nightBranch(opts.cfg, night));
+  await resumeNightBranch(opts, night, readTip(nightDir(opts.cfg, night)) ?? info.baseSha);
   return info;
 }
 
