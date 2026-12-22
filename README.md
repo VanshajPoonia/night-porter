@@ -14,7 +14,7 @@ Built for the Night Shift hackathon (17 to 23 December 2026). The target reposit
 | SonarQube Cloud project, default Sonar way gate | [VanshajPoonia_night-porter](https://sonarcloud.io/project/overview?id=VanshajPoonia_night-porter) |
 | Every Tirion build session | [docs/build-log.md](docs/build-log.md) and the specs in [docs/tasks](docs/tasks) |
 | The pull the plug test | [scripts/plug-test.sh](scripts/plug-test.sh) and its [run log](runs/2026-12-23-dry/run.log) |
-| Demo video | added to the project page on submission |
+| Demo video (2:23, AI narrated) | [youtu.be/soSXo9PHGww](https://youtu.be/soSXo9PHGww) |
 
 ## What it does
 
