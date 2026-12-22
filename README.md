@@ -14,7 +14,7 @@ Built for the Night Shift hackathon (17 to 23 December 2026). The target reposit
 | SonarQube Cloud project, default Sonar way gate | [VanshajPoonia_night-porter](https://sonarcloud.io/project/overview?id=VanshajPoonia_night-porter) |
 | Every Tirion build session | [docs/build-log.md](docs/build-log.md) and the specs in [docs/tasks](docs/tasks) |
 | The pull the plug test | [scripts/plug-test.sh](scripts/plug-test.sh) and its [run log](runs/2026-12-23-dry/run.log) |
-| Demo video (2:23, AI narrated) | [youtu.be/soSXo9PHGww](https://youtu.be/soSXo9PHGww) |
+| Demo video (2:49, AI narrated) | [youtu.be/Du9hNDSAoOs](https://youtu.be/Du9hNDSAoOs) |
 
 ## What it does
 
@@ -57,13 +57,39 @@ Vortex is not connected. The Tirion team said it is not available on the free pl
 | Night | Result |
 | --- | --- |
 | 18 Dec | 26 jobs committed, 9 pushed to PR #1. The Mac lost AC power with the lid closed and slept for 3h18m, so the log has a gap over 25 minutes and does not qualify. The report says so. |
-| 22 Dec | 01:57 to 08:27, 19 rounds, 26 jobs committed, none failed. 9 are on draft PR #2 and 17 wait on the local branch because the push cap of 3 was reached in round 3. `verify-log`: span 6h30m, longest gap 10 minutes, verdict ok. Spend $0.08 on Claude Haiku 5.5. Spool main was the same commit before and after. |
+| 22 Dec | 01:57 to 08:27, 19 rounds, 26 jobs committed, none failed. 9 are on draft PR #2 and 17 wait on the local branch because the push cap of 3 was reached in round 3. `verify-log`: span 6h30m, longest gap 10 minutes, verdict ok. Spend $0.08 on Claude Haiku 5.5. Spool main was the same commit before and after the run. A person reviewed the pull request later and, on 23 Dec, picked commits from it onto Spool main (7ce05c9), leaving some out on purpose. |
 
 Check any run log with `node src/cli.ts verify-log runs/<night>/run.log`. It needs a 6 hour span and no gap over 25 minutes.
 
 ## Pull the plug
 
 `bash scripts/plug-test.sh` runs a dry night (nothing is pushed), kills the whole process group with `kill -9` while job 2 is running, starts the same round again and prints the proof: the `resuming round 1 from checkpoint: done [... job_1], next [job_2]` line, job 2 running again, the round carrying on, and each `Nightshift-Job` trailer once in the git log. It prints `plug test ok` and exits 0 only when job 1 was not redone. Judges can run it with the keys in `~/.config/night-porter/env` and a clone of Spool in `~/nightshift-work/spool`.
+
+## Run it yourself
+
+These checks need no keys and take about 30 seconds:
+
+```bash
+git clone https://github.com/VanshajPoonia/night-porter && cd night-porter
+pnpm install --frozen-lockfile
+pnpm typecheck && pnpm test
+node src/cli.ts verify-log runs/2026-12-22/run.log   # verdict: ok, span 6h30m
+node src/cli.ts verify-log runs/2026-12-18/run.log   # verdict: not ok, the 3h18m gap
+```
+
+The pull the plug test runs a real dry night against a clone of Spool. It needs Node 24 or newer, pnpm 11, git, the `gh` CLI signed in, Tirion 0.4 at `~/.local/bin/tirion` (or set `NP_TIRION_BIN`) and an Anthropic API key. It pushes nothing and costs a few cents on Claude Haiku 5.5.
+
+```bash
+mkdir -p ~/.config/night-porter ~/nightshift-work
+printf 'NP_ANTHROPIC_API_KEY=<your key>\n' > ~/.config/night-porter/env && chmod 600 ~/.config/night-porter/env
+git clone https://github.com/VanshajPoonia/spool ~/nightshift-work/spool
+(cd ~/nightshift-work/spool && pnpm install --frozen-lockfile)
+bash scripts/plug-test.sh        # the night id defaults to <today>-dry
+```
+
+You should see `plug pulled during job_2`, `survivors in the group: 0`, the resume line `resuming round 1 from checkpoint: done [input, observe, plan, vet, job_1], next [job_2]`, each job once in the git log, and `plug test ok`. It takes 2 to 3 minutes. The log is written to `runs/<night>/run.log`. To run it again, give it a new id such as `bash scripts/plug-test.sh 2026-12-30-dry`.
+
+To use your own repo, edit `config/target.json` (repo, SonarQube project key, checks) and clone that repo to `~/nightshift-work/spool` instead. `node src/cli.ts doctor` checks the tools, keys, clone, power and lid. It fails on battery or with a closed lid on purpose, and the plug test does not need it.
 
 ## Commands
 
