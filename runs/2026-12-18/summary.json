@@ -1,0 +1,1787 @@
+{
+  "night": "2026-12-18",
+  "repo": "VanshajPoonia/spool",
+  "branch": "nightshift/2026-12-18",
+  "duty": {
+    "from": "2026-12-18T21:58:12+05:30",
+    "to": "2026-12-19T05:56:52+05:30",
+    "spanMinutes": 478,
+    "rounds": 15,
+    "resumes": [],
+    "gapsOver25": [
+      {
+        "from": "2026-12-19T02:38:26+05:30",
+        "to": "2026-12-19T05:56:52+05:30",
+        "minutes": 198
+      }
+    ]
+  },
+  "committed": [
+    {
+      "night": "2026-12-18",
+      "round": 1,
+      "slot": 1,
+      "id": "docs-drift/routes-2be29ea7",
+      "kind": "docs-drift",
+      "title": "Add /board/plan, /board/programs/gsoc to the README route table",
+      "subjects": [
+        "/board/plan",
+        "/board/programs/gsoc"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "29aeab5e6473a752fe63fdc5b43e68ed7273025e",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5494,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1568,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1165,
+          "tail": "✔ open PRs per org leave out your own account (0.180292ms)\n✔ asking for an issue, and what isn't asking (2.736834ms)\n✔ LFX timeline rows become dates in the table's year (0.747792ms)\n✔ Atom with several links, and RSS with CDATA (3.033958ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.89275ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 120.181458\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "README.md",
+            "added": 2,
+            "deleted": 0
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_5d56f50a987cc5fe",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 4936,
+        "finalText": "I added both missing rows to the README route table; `pnpm test` passed (32/32).\n\n- **`/board/plan`**: added after `/board`, describing the plan columns, the Work on next card, and the add-task form. The sentence comes from `PlanView`, which the page renders.\n- **`/board/programs/gsoc`**: added after `/board/programs`, describing the GSoC organisations list with its program and follow/save filters. The sentence comes from `GsocView`, which the page renders.\n- **Assumption:** the parent of `/board/plan` is `/board`, since there is no `/board/plan` table row. I placed it there.\n- **Not changed:** package.json, lockfile, .github, next.config.ts, src/proxy.ts, .env files. No git, gh, curl or install commands were run.",
+        "runs": 1
+      },
+      "why": "README-only fix: the route table is missing two routes that exist in source.",
+      "startedAt": "2026-12-18T16:28:28.281Z",
+      "endedAt": "2026-12-18T16:28:53.915Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 1,
+      "slot": 2,
+      "id": "dep-bump/gsap@3.15.1",
+      "kind": "dep-bump",
+      "title": "Bump gsap from 3.15.0 to 3.15.1",
+      "subjects": [
+        "gsap@3.15.1"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "fb4a712337ce0c05f29a015a75cd978931c341c2",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 7040,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 2967,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1971,
+          "tail": "✔ open PRs per org leave out your own account (0.142667ms)\n✔ asking for an issue, and what isn't asking (1.681834ms)\n✔ LFX timeline rows become dates in the table's year (0.65875ms)\n✔ Atom with several links, and RSS with CDATA (1.611209ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.926333ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 205.92575\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        },
+        {
+          "name": "build",
+          "status": "ok",
+          "code": 0,
+          "ms": 8687,
+          "tail": "├ ○ /sitemap.xml\n└   /v/[variant]\n  ├ ◐ /v/[variant]\n  ├ ○ /v/control                           1h      1d\n  └ ○ /v/demo                              1h      1d\n\n\nƒ Proxy (Middleware)\n\n○  (Static)             prerendered as static content\n◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\nƒ  (Dynamic)            server-rendered on demand\n\n\n$ next build"
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "package.json",
+            "added": 1,
+            "deleted": 1
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "added": 8,
+            "deleted": 8
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": null,
+      "why": "Patch-level bump, listed as safe in the dependency report.",
+      "startedAt": "2026-12-18T16:28:53.921Z",
+      "endedAt": "2026-12-18T16:29:38.270Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 1,
+      "slot": 3,
+      "id": "dep-bump/@types/react@19.3.4+react@19.3.1+react-dom@19.3.1",
+      "kind": "dep-bump",
+      "title": "Bump @types/react, react and react-dom (react group)",
+      "subjects": [
+        "@types/react@19.3.4",
+        "react@19.3.1",
+        "react-dom@19.3.1"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "9d691b8b3722a67e1ddc22a38ede4b0b7ff24603",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 6092,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 6388,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 2234,
+          "tail": "✔ open PRs per org leave out your own account (0.094333ms)\n✔ asking for an issue, and what isn't asking (3.469292ms)\n✔ LFX timeline rows become dates in the table's year (1.241791ms)\n✔ Atom with several links, and RSS with CDATA (2.375166ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.602625ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 153.646041\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        },
+        {
+          "name": "build",
+          "status": "ok",
+          "code": 0,
+          "ms": 27538,
+          "tail": "├ ○ /sitemap.xml\n└   /v/[variant]\n  ├ ◐ /v/[variant]\n  ├ ○ /v/control                           1h      1d\n  └ ○ /v/demo                              1h      1d\n\n\nƒ Proxy (Middleware)\n\n○  (Static)             prerendered as static content\n◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\nƒ  (Dynamic)            server-rendered on demand\n\n\n$ next build"
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "package.json",
+            "added": 3,
+            "deleted": 3
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "added": 47,
+            "deleted": 47
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 6
+      },
+      "tirion": null,
+      "why": "Patch-level react group bump, listed as safe in the dependency report.",
+      "startedAt": "2026-12-18T16:29:38.278Z",
+      "endedAt": "2026-12-18T16:30:22.827Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 2,
+      "slot": 1,
+      "id": "dep-bump/lucide-react@1.94.0",
+      "kind": "dep-bump",
+      "title": "Bump lucide-react from 1.55.0 to 1.94.0",
+      "subjects": [
+        "lucide-react@1.94.0"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "d0a51150ba868d92c65bdc3ab027787acb389041",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 6227,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 4524,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1221,
+          "tail": "✔ open PRs per org leave out your own account (0.275375ms)\n✔ asking for an issue, and what isn't asking (1.723166ms)\n✔ LFX timeline rows become dates in the table's year (0.687166ms)\n✔ Atom with several links, and RSS with CDATA (1.902833ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.107333ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 122.97625\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        },
+        {
+          "name": "build",
+          "status": "ok",
+          "code": 0,
+          "ms": 11676,
+          "tail": "├ ○ /sitemap.xml\n└   /v/[variant]\n  ├ ◐ /v/[variant]\n  ├ ○ /v/control                           1h      1d\n  └ ○ /v/demo                              1h      1d\n\n\nƒ Proxy (Middleware)\n\n○  (Static)             prerendered as static content\n◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\nƒ  (Dynamic)            server-rendered on demand\n\n\n$ next build"
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "package.json",
+            "added": 1,
+            "deleted": 1
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "added": 5,
+            "deleted": 5
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": null,
+      "why": "Safe minor bump of lucide-react from 1.55.0 to 1.94.0, listed as a safe bump in the brief.",
+      "startedAt": "2026-12-18T16:48:27.966Z",
+      "endedAt": "2026-12-18T16:48:54.917Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 2,
+      "slot": 2,
+      "id": "dep-bump/playwright-core@1.66.0",
+      "kind": "dep-bump",
+      "title": "Bump playwright-core from 1.64.0 to 1.66.0",
+      "subjects": [
+        "playwright-core@1.66.0"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "4c686b80b61502936f84f931f1efcdcef390d72c",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5596,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1806,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1100,
+          "tail": "✔ open PRs per org leave out your own account (0.4105ms)\n✔ asking for an issue, and what isn't asking (1.823916ms)\n✔ LFX timeline rows become dates in the table's year (1.664084ms)\n✔ Atom with several links, and RSS with CDATA (2.260875ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.293042ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 111.459459\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        },
+        {
+          "name": "build",
+          "status": "ok",
+          "code": 0,
+          "ms": 3701,
+          "tail": "├ ○ /sitemap.xml\n└   /v/[variant]\n  ├ ◐ /v/[variant]\n  ├ ○ /v/control                           1h      1d\n  └ ○ /v/demo                              1h      1d\n\n\nƒ Proxy (Middleware)\n\n○  (Static)             prerendered as static content\n◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\nƒ  (Dynamic)            server-rendered on demand\n\n\n$ next build"
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "package.json",
+            "added": 1,
+            "deleted": 1
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "added": 5,
+            "deleted": 5
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": null,
+      "why": "Safe bump of playwright-core from 1.64.0 to 1.66.0, listed as a safe bump in the brief.",
+      "startedAt": "2026-12-18T16:48:54.926Z",
+      "endedAt": "2026-12-18T16:49:09.405Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 2,
+      "slot": 3,
+      "id": "dep-bump/eslint-config-next@16.5.3+next@16.5.3",
+      "kind": "dep-bump",
+      "title": "Bump eslint-config-next and next (next group)",
+      "subjects": [
+        "eslint-config-next@16.5.3",
+        "next@16.5.3"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "6f6ff28d5f29301d650dabf90ab658c45f65f840",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 6085,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 6259,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1080,
+          "tail": "✔ open PRs per org leave out your own account (0.203166ms)\n✔ asking for an issue, and what isn't asking (1.573458ms)\n✔ LFX timeline rows become dates in the table's year (0.632875ms)\n✔ Atom with several links, and RSS with CDATA (1.465292ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.929833ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.907458\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        },
+        {
+          "name": "build",
+          "status": "ok",
+          "code": 0,
+          "ms": 7645,
+          "tail": "├ ○ /sitemap.xml\n└   /v/[variant]\n  ├ ◐ /v/[variant]\n  ├ ○ /v/control                           1h      1d\n  └ ○ /v/demo                              1h      1d\n\n\nƒ Proxy (Middleware)\n\n○  (Static)             prerendered as static content\n◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content\nƒ  (Dynamic)            server-rendered on demand\n\n\n$ next build"
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "package.json",
+            "added": 2,
+            "deleted": 2
+          },
+          {
+            "path": "pnpm-lock.yaml",
+            "added": 299,
+            "deleted": 177
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 4
+      },
+      "tirion": null,
+      "why": "Safe next-group bump of eslint-config-next and next from 16.4.6 to 16.5.3; PR checks are passing.",
+      "startedAt": "2026-12-18T16:49:09.414Z",
+      "endedAt": "2026-12-18T16:49:46.756Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 3,
+      "slot": 1,
+      "id": "sonar-fix/src/lib/programs.ts-fa00a91f",
+      "kind": "sonar-fix",
+      "title": "Fix 3 SonarQube issues in src/lib/programs.ts",
+      "subjects": [
+        "AaKAVQ9vvQavg0F5fhGy",
+        "AaKAVQ9vvQavg0F5fhGw",
+        "AaKAVQ9vvQavg0F5fhGx"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "f06b3c487a228c81efc1f54c61edc32b2c7550c0",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 6654,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1636,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1283,
+          "tail": "✔ open PRs per org leave out your own account (0.261083ms)\n✔ asking for an issue, and what isn't asking (1.913917ms)\n✔ LFX timeline rows become dates in the table's year (1.373542ms)\n✔ Atom with several links, and RSS with CDATA (5.415209ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.331125ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 139.227333\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/lib/programs.ts",
+            "added": 2,
+            "deleted": 2
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 4
+      },
+      "tirion": {
+        "sessionId": "sess_0f427d8384917b74",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 4333,
+        "finalText": "Both SonarQube items in `src/lib/programs.ts` are fixed. `pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0 (32/32 tests pass).\n\n- **Line 247, S2871:** The year list's `.sort()` is now `.sort((a, b) => a.localeCompare(b))`. The values are year strings, so the order is unchanged.\n- **Line 149, S8786 (both reports):** The tagline regex `/<p>\\s*([\\s\\S]*?)\\s*<\\/p>/` is now `/<p>([\\s\\S]*?)<\\/p>/`. The code already calls `.trim()` on the captured text after stripping tags, so the removed leading and trailing `\\s*` never changed the result.\n\nAssumptions: the two line-149 reports are the same regex, so one edit covers both. The edit tool reported the path as `programs.ts`; the file touched is `src/lib/programs.ts`.",
+        "runs": 1
+      },
+      "why": "Fixes 3 SonarQube issues in one file, the most of any candidate, and the gate is green.",
+      "startedAt": "2026-12-18T17:08:32.551Z",
+      "endedAt": "2026-12-18T17:09:07.535Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 3,
+      "slot": 2,
+      "id": "sonar-fix/src/components/landing/Inbound.tsx-5cba6d85",
+      "kind": "sonar-fix",
+      "title": "Fix 2 SonarQube issues in src/components/landing/Inbound.tsx",
+      "subjects": [
+        "AaKAVQ83vQavg0F5fhGh",
+        "AaKAVQ83vQavg0F5fhGi"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "c9ce6063eee6d0dd475fe3ef39a7fd602e9a49bd",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 6323,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1726,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1238,
+          "tail": "✔ open PRs per org leave out your own account (0.141458ms)\n✔ asking for an issue, and what isn't asking (2.211792ms)\n✔ LFX timeline rows become dates in the table's year (0.736875ms)\n✔ Atom with several links, and RSS with CDATA (2.189208ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.894541ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 135.174375\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/landing/Inbound.tsx",
+            "added": 2,
+            "deleted": 2
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 4
+      },
+      "tirion": {
+        "sessionId": "sess_75f950c3cf1ae42d",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2845,
+        "finalText": "Both SonarQube issues in `src/components/landing/Inbound.tsx` are fixed. `pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0 (32/32 tests passed).\n\n- **Line 25 (S2871):** `topicsKey` now sorts with `(a, b) => a.localeCompare(b)` instead of the default sort.\n- **Line 27 (S2871):** The `key` in the initial `res` state gets the same `localeCompare` comparator.\n\nI applied `localeCompare` to both lines, not only line 27, because line 25 has the same unguided sort. The topics are lowercase ASCII, so the order and the request key are unchanged.",
+        "runs": 1
+      },
+      "why": "Fixes 2 SonarQube issues in one file with no dependency or docs conflicts.",
+      "startedAt": "2026-12-18T17:09:07.570Z",
+      "endedAt": "2026-12-18T17:09:41.145Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 3,
+      "slot": 3,
+      "id": "sonar-fix/src/components/landing/Phone.tsx-55c15bc4",
+      "kind": "sonar-fix",
+      "title": "Fix 2 SonarQube issues in src/components/landing/Phone.tsx",
+      "subjects": [
+        "AaKAVQ8tvQavg0F5fhGe",
+        "AaKAVQ8tvQavg0F5fhGf"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "bf9ccbca2fd1f5b63d0bdd6fc8a95c293a2afa39",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 10354,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 2841,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1865,
+          "tail": "✔ open PRs per org leave out your own account (0.134792ms)\n✔ asking for an issue, and what isn't asking (4.474333ms)\n✔ LFX timeline rows become dates in the table's year (0.923459ms)\n✔ Atom with several links, and RSS with CDATA (2.405666ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.916291ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 270.556541\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/landing/Phone.tsx",
+            "added": 2,
+            "deleted": 2
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 4
+      },
+      "tirion": {
+        "sessionId": "sess_bc69964e6fea1496",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 3182,
+        "finalText": "Both SonarQube issues in `src/components/landing/Phone.tsx` are fixed. `pnpm lint`, `pnpm typecheck` and `pnpm test` all passed (exit 0, 32/32 tests).\n\n- **Line 219, S7727:** Changed `MINE.map(strip)` to `MINE.map((r, i) => strip(r, i))`. The index is now passed explicitly, so the call behaves as before.\n- **Line 345, S6852:** Added `tabIndex={-1}` to the `role=\"tablist\"` container. I chose `-1` so the container is focusable but stays out of the tab order; the step buttons keep their existing roving `tabIndex`.\n\nI did not commit or push anything.",
+        "runs": 1
+      },
+      "why": "Fixes 2 SonarQube issues in one file; flake watch is clean and PR checks pass.",
+      "startedAt": "2026-12-18T17:09:41.203Z",
+      "endedAt": "2026-12-18T17:10:28.878Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 4,
+      "slot": 1,
+      "id": "sonar-fix/src/components/landing/scroll.ts-11ced624",
+      "kind": "sonar-fix",
+      "title": "Fix 2 SonarQube issues in src/components/landing/scroll.ts",
+      "subjects": [
+        "AaKAVQ7FvQavg0F5fhGa",
+        "AaKAVQ7FvQavg0F5fhGb"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "d40f4f799fcdd446eb6724913c1abe9a2342405e",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 6791,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1677,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1356,
+          "tail": "✔ open PRs per org leave out your own account (0.298416ms)\n✔ asking for an issue, and what isn't asking (3.0735ms)\n✔ LFX timeline rows become dates in the table's year (1.301875ms)\n✔ Atom with several links, and RSS with CDATA (4.145042ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.273125ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 146.554709\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/landing/scroll.ts",
+            "added": 2,
+            "deleted": 2
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 4
+      },
+      "tirion": {
+        "sessionId": "sess_b281b39277c2faa0",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 3473,
+        "finalText": "- Line 63 (S7773, `parseFloat`): changed to `Number.parseFloat(getComputedStyle(frame).top)`. The `|| 0` fallback is unchanged.\n- Line 71 (S7773, `parseFloat`): same change, since it is the identical expression in `pinnedScrollY`.\n\n`pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0 (32/32 tests passed). Nothing else in the file was touched, and no commit was made.",
+        "runs": 1
+      },
+      "why": "Two SonarQube issues in one file, the small safe fix the brief asks for first.",
+      "startedAt": "2026-12-18T17:28:33.026Z",
+      "endedAt": "2026-12-18T17:29:08.198Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 4,
+      "slot": 2,
+      "id": "sonar-fix/src/lib/feeds.ts-9080652e",
+      "kind": "sonar-fix",
+      "title": "Fix 2 SonarQube issues in src/lib/feeds.ts",
+      "subjects": [
+        "AaKAVQ9evQavg0F5fhGr",
+        "AaKAVQ9evQavg0F5fhGs"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "6acaed37a0ad3765b91a41082eb6e0f41e272a57",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5981,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1704,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1327,
+          "tail": "✔ open PRs per org leave out your own account (0.214334ms)\n✔ asking for an issue, and what isn't asking (1.667125ms)\n✔ LFX timeline rows become dates in the table's year (1.4235ms)\n✔ Atom with several links, and RSS with CDATA (3.375ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.779209ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 136.144167\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/lib/feeds.ts",
+            "added": 2,
+            "deleted": 2
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 4
+      },
+      "tirion": {
+        "sessionId": "sess_639dfd3fd08e41c0",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2210,
+        "finalText": "- Line 16 (S7773, `parseInt`): changed to `Number.parseInt(h, 16)`. Behavior is the same.\n- Line 63 (S7773, `NaN`): changed to `Number.NaN` in the `Date.parse` fallback. Behavior is the same.\n\n`pnpm lint`, `pnpm typecheck` and `pnpm test` all passed (32/32 tests). I did not commit, and I did not touch any of the files the job excludes.",
+        "runs": 1
+      },
+      "why": "Two SonarQube issues in one file, a contained fix with no brief blockers.",
+      "startedAt": "2026-12-18T17:29:08.225Z",
+      "endedAt": "2026-12-18T17:29:37.149Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 4,
+      "slot": 3,
+      "id": "sonar-fix/src/lib/watch.ts-aad1dcad",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/lib/watch.ts",
+      "subjects": [
+        "AaKAVQ9mvQavg0F5fhGu"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "32de5f60cd72b98c3efd90dc7d6d61a36985b19a",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 7640,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1801,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1498,
+          "tail": "✔ open PRs per org leave out your own account (0.209875ms)\n✔ asking for an issue, and what isn't asking (2.444542ms)\n✔ LFX timeline rows become dates in the table's year (0.878125ms)\n✔ Atom with several links, and RSS with CDATA (3.098583ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (4.16175ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 149.215167\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/lib/watch.ts",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_6db030149fd81d35",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2906,
+        "finalText": "- **src/lib/watch.ts line 49 (typescript:S8786):** Changed `^\\s*@[\\w-]+ (assign|claim)\\b` to `^[ \\t]*@[\\w-]+ (assign|claim)\\b` inside the `ASKS` regex. The old `\\s*` could match across blank lines under the `m` flag, which caused the backtracking. The new form matches the same inputs, because `^` still matches at the `@` line's start. `ASKS` is only used with `.test()`, so the result is unchanged.\n\nChecks: `pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0 (32/32 tests pass). I didn't touch any excluded files, and I didn't run git or gh.",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file, a minimal safe fix to fill the third slot.",
+      "startedAt": "2026-12-18T17:29:37.162Z",
+      "endedAt": "2026-12-18T17:30:14.305Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 5,
+      "slot": 1,
+      "id": "sonar-fix/src/components/app/CommandPalette.tsx-220da30d",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/app/CommandPalette.tsx",
+      "subjects": [
+        "AaKAVQ9XvQavg0F5fhGp"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "55b4c1c8b8a0857f06e7bb009fdc03924c63d7c2",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 7696,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1886,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1848,
+          "tail": "✔ open PRs per org leave out your own account (0.140875ms)\n✔ asking for an issue, and what isn't asking (5.008ms)\n✔ LFX timeline rows become dates in the table's year (0.816667ms)\n✔ Atom with several links, and RSS with CDATA (1.78825ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.331ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 148.0335\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/app/CommandPalette.tsx",
+            "added": 1,
+            "deleted": 0
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 1
+      },
+      "tirion": {
+        "sessionId": "sess_188d5e39a032cb5c",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 3891,
+        "finalText": "- **Line 214 (S6852, option must be focusable):** added `tabIndex={-1}` to the `role=\"option\"` element in `src/components/app/CommandPalette.tsx` (line 218). I chose `-1` rather than `0` so the options do not join the Tab order; the combobox input keeps focus and drives selection through `aria-activedescendant`.\n\nChecks: `pnpm lint` and `pnpm typecheck` passed; `pnpm test` passed (32/32).\n\nAssumption: a mouse click on an option now focuses it, which moves focus off the input. I did not check whether `choose(i)` closes the palette, so that click-focus behaviour is unverified.",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file, the smallest safe fix on the list.",
+      "startedAt": "2026-12-18T17:48:27.157Z",
+      "endedAt": "2026-12-18T17:49:06.075Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 5,
+      "slot": 2,
+      "id": "sonar-fix/src/components/app/DiscoverView.tsx-95e9a928",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/app/DiscoverView.tsx",
+      "subjects": [
+        "AaKAVQ9VvQavg0F5fhGo"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "7f872a312cfbad8d720637d6601c8532beeb867a",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5875,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1754,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1474,
+          "tail": "✔ open PRs per org leave out your own account (0.109375ms)\n✔ asking for an issue, and what isn't asking (3.200792ms)\n✔ LFX timeline rows become dates in the table's year (0.816667ms)\n✔ Atom with several links, and RSS with CDATA (1.672375ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.126833ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 148.844834\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/app/DiscoverView.tsx",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_e0d5af4ecdef3824",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2222,
+        "finalText": "- **Line 56, typescript:S2871:** Added `(a, b) => a.localeCompare(b)` to the `.sort()` call on the topics list in the `/api/discover` URL. Nothing else in the file changed.\n\nChecks: `pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0 (32 tests passed, 0 failed).\n\nAssumption: `localeCompare` can order some strings differently from the default sort. I expect no visible change for the lowercase ASCII topic names used here, but I did not verify that against live data.",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file, the smallest safe fix on the list.",
+      "startedAt": "2026-12-18T17:49:06.083Z",
+      "endedAt": "2026-12-18T17:49:37.997Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 5,
+      "slot": 3,
+      "id": "sonar-fix/src/components/app/FollowingView.tsx-1dc5764f",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/app/FollowingView.tsx",
+      "subjects": [
+        "AaKAVQ9GvQavg0F5fhGk"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "447447c64293e13dc6f26c3b855489c9e12e4bda",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5822,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1489,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1327,
+          "tail": "✔ open PRs per org leave out your own account (0.130833ms)\n✔ asking for an issue, and what isn't asking (5.108709ms)\n✔ LFX timeline rows become dates in the table's year (3.956ms)\n✔ Atom with several links, and RSS with CDATA (3.931958ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.159375ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 142.862\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/app/FollowingView.tsx",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_41ed654811e0804f",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2087,
+        "finalText": "I removed `autoFocus` from the skip-reason input in `src/components/app/FollowingView.tsx` (line 206), which resolves the SonarQube typescript:S9379 issue.\n\nThe skip form no longer grabs focus when it opens, so keyboard users must tab into the reason field. I didn't add a ref-based focus call to keep the change minimal; say if you want that instead.\n\n`pnpm lint`, `pnpm typecheck` and `pnpm test` all exit 0 (32/32 tests pass).",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file, the smallest safe fix on the list.",
+      "startedAt": "2026-12-18T17:49:38.005Z",
+      "endedAt": "2026-12-18T17:50:07.287Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 6,
+      "slot": 1,
+      "id": "sonar-fix/src/lib/follow.ts-22b39834",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/lib/follow.ts",
+      "subjects": [
+        "AaKAVQ9xvQavg0F5fhGz"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "d7db1d8812c7f2131fdd7645b4bd733d333b1ba1",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 10269,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 4264,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 4497,
+          "tail": "✔ open PRs per org leave out your own account (0.36675ms)\n✔ asking for an issue, and what isn't asking (3.895667ms)\n✔ LFX timeline rows become dates in the table's year (2.375375ms)\n✔ Atom with several links, and RSS with CDATA (3.30075ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.883625ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 413.319083\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/lib/follow.ts",
+            "added": 8,
+            "deleted": 4
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 12
+      },
+      "tirion": {
+        "sessionId": "sess_c7695fcf5b3f6761",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 5260,
+        "finalText": "Fixed SonarQube typescript:S8786 at `src/lib/follow.ts` line 55. Tests, lint and typecheck all pass (32/32 tests).\n\n- **Line 55, `.replace(/\\/+$/, \"\")` (S8786):** replaced with a small `trimTrailingSlashes` helper that strips trailing slashes in a single linear loop. Behaviour is unchanged, and the existing `parseFollow` tests in `tests/follow.test.ts` cover this path.\n\nNothing else was touched. I did not run git, gh, curl or any install command, and did not commit.",
+        "runs": 1
+      },
+      "why": "Single SonarQube fix in one small lib file; no conflicting notes in the brief.",
+      "startedAt": "2026-12-18T18:08:41.791Z",
+      "endedAt": "2026-12-18T18:09:35.641Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 6,
+      "slot": 2,
+      "id": "sonar-fix/src/lib/github.ts-a4fb8091",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/lib/github.ts",
+      "subjects": [
+        "AaKAVQ9kvQavg0F5fhGt"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "af36af4b636220b5e8866fc2d947fd3e15b87325",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 15920,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1751,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1469,
+          "tail": "✔ open PRs per org leave out your own account (0.205ms)\n✔ asking for an issue, and what isn't asking (2.77075ms)\n✔ LFX timeline rows become dates in the table's year (1.040042ms)\n✔ Atom with several links, and RSS with CDATA (3.110375ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.269958ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 149.330584\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/lib/github.ts",
+            "added": 13,
+            "deleted": 5
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 18
+      },
+      "tirion": {
+        "sessionId": "sess_39bdeacd22e9b015",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2948,
+        "finalText": "- **Line 941, S8786 (`/\\/+$/` in `parseLogin`):** replaced the regex with a small `trimTrailingSlashes` helper that strips trailing slashes in a linear loop. The trim, `@` strip and github.com prefix strip still run in the same order, so behaviour is unchanged.\n\nRan `pnpm lint`, `pnpm typecheck` and `pnpm test`; all exited 0 and the 32 tests pass. I did not run git, gh, curl or any install command, and I did not touch the restricted files.",
+        "runs": 1
+      },
+      "why": "Single SonarQube fix in one lib file; safe, low-risk change.",
+      "startedAt": "2026-12-18T18:09:35.657Z",
+      "endedAt": "2026-12-18T18:10:32.631Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 6,
+      "slot": 3,
+      "id": "sonar-fix/src/lib/outsider.ts-47b365b4",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/lib/outsider.ts",
+      "subjects": [
+        "AaKAVQ9qvQavg0F5fhGv"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "da7e36814d29174d3a5e5e94bf8d2b1abfe43377",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 7096,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1846,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1450,
+          "tail": "✔ open PRs per org leave out your own account (0.264208ms)\n✔ asking for an issue, and what isn't asking (3.321167ms)\n✔ LFX timeline rows become dates in the table's year (1.327416ms)\n✔ Atom with several links, and RSS with CDATA (4.242ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.434375ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 147.456375\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/lib/outsider.ts",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_ddd3a5e510aa25c7",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2599,
+        "finalText": "- **SonarQube typescript:S2871 at line 107 (fixed):** the `replies` array in `src/lib/outsider.ts` was sorted with a bare `.sort()`. I changed it to `.sort((a, b) => a.localeCompare(b))`. The array holds ISO timestamp strings, so the earliest reply still comes first and the behaviour is unchanged.\n- **Checks:** `pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0, with 32 of 32 tests passing.\n- **Assumption:** the comparator keeps the same order as the default sort because all the timestamps share one format.\n- **Not touched:** package.json, the lockfile, `.github`, next.config.ts, src/proxy.ts and `.env` files. No git, gh, curl or install commands were run, and nothing was committed.",
+        "runs": 1
+      },
+      "why": "Single SonarQube fix in one lib file; safe, low-risk change.",
+      "startedAt": "2026-12-18T18:10:32.641Z",
+      "endedAt": "2026-12-18T18:11:14.531Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 7,
+      "slot": 1,
+      "id": "sonar-fix/src/components/app/GsocView.tsx-8390e08f",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/app/GsocView.tsx",
+      "subjects": [
+        "AaKAVQ9TvQavg0F5fhGn"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "ec17979326f8eeb8824b60d35e762be599a7dff0",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5634,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1472,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1226,
+          "tail": "✔ open PRs per org leave out your own account (0.1185ms)\n✔ asking for an issue, and what isn't asking (2.475917ms)\n✔ LFX timeline rows become dates in the table's year (1.030125ms)\n✔ Atom with several links, and RSS with CDATA (1.112042ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.493791ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 126.530166\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/app/GsocView.tsx",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_4714e141ccec3bc2",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 3754,
+        "finalText": "- **Line 125 (S2871, `.sort()` without a compare function):** I added `(a, b) => (a < b ? -1 : a > b ? 1 : 0)` to the `categories` memo sort in `src/components/app/GsocView.tsx`. This matches the default string ordering, so the output is unchanged. I did not use `localeCompare`, because it would change the order for mixed-case values.\n\nChecks: `pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0. The tests passed 32 of 32.",
+        "runs": 1
+      },
+      "why": "Single SonarQube fix in one file, no conflicting reason in the brief.",
+      "startedAt": "2026-12-18T18:28:28.627Z",
+      "endedAt": "2026-12-18T18:28:58.429Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 7,
+      "slot": 2,
+      "id": "sonar-fix/src/components/app/Priority.tsx-c554a2db",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/app/Priority.tsx",
+      "subjects": [
+        "AaKAVQ9NvQavg0F5fhGl"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "f6b9648c12e7380655e5996fcf102c4c74760040",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5598,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1609,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1132,
+          "tail": "✔ open PRs per org leave out your own account (0.165167ms)\n✔ asking for an issue, and what isn't asking (3.519125ms)\n✔ LFX timeline rows become dates in the table's year (2.032042ms)\n✔ Atom with several links, and RSS with CDATA (1.657375ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (2.288458ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119.123417\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/app/Priority.tsx",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_f4964e75e48b44dc",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2606,
+        "finalText": "Fixed the SonarQube issue in `src/components/app/Priority.tsx`.\n\n- **Line 94, typescript:S6852 (menu must be focusable):** added `tabIndex={-1}` to the `role=\"menu\"` container. It makes the menu focusable without adding it to the tab order, so behavior is unchanged.\n- **Checks:** `pnpm lint` and `pnpm typecheck` passed. `pnpm test` passed, 32 of 32.\n- **Left alone:** nothing else was in scope. No commits, pushes, or git/gh commands were run, and no protected files were touched.",
+        "runs": 1
+      },
+      "why": "Single SonarQube fix in one file, no conflicting reason in the brief.",
+      "startedAt": "2026-12-18T18:28:58.439Z",
+      "endedAt": "2026-12-18T18:29:29.447Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 7,
+      "slot": 3,
+      "id": "sonar-fix/src/components/app/ThreadRow.tsx-afa3c72f",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/app/ThreadRow.tsx",
+      "subjects": [
+        "AaKAVQ9QvQavg0F5fhGm"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "22512092b4a308326724ce1e71ce75e39c1fdacd",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5108,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1441,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1195,
+          "tail": "✔ open PRs per org leave out your own account (0.123208ms)\n✔ asking for an issue, and what isn't asking (2.41375ms)\n✔ LFX timeline rows become dates in the table's year (0.70825ms)\n✔ Atom with several links, and RSS with CDATA (2.283458ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.988708ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 137.02775\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/app/ThreadRow.tsx",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_007ff7c2c42ab496",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2305,
+        "finalText": "- **S6852 at line 50 (`role=\"menu\"` div in `SnoozeMenu`):** added `tabIndex={-1}` to that div in `src/components/app/ThreadRow.tsx`. It makes the menu focusable without putting it in the tab order, and the click handling is unchanged.\n\n`pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0 (32/32 tests pass). I did not commit anything.",
+        "runs": 1
+      },
+      "why": "Single SonarQube fix in one file, no conflicting reason in the brief.",
+      "startedAt": "2026-12-18T18:29:29.455Z",
+      "endedAt": "2026-12-18T18:29:57.478Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 8,
+      "slot": 1,
+      "id": "sonar-fix/src/components/landing/Callsigns.tsx-b54a7da8",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/landing/Callsigns.tsx",
+      "subjects": [
+        "AaKAVQ8qvQavg0F5fhGd"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "e5d8473ae634e65b9934350f66bdfbbb85fc3cff",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5034,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1351,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1131,
+          "tail": "✔ open PRs per org leave out your own account (0.121ms)\n✔ asking for an issue, and what isn't asking (1.86825ms)\n✔ LFX timeline rows become dates in the table's year (0.627875ms)\n✔ Atom with several links, and RSS with CDATA (2.850375ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.650125ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119.120042\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/landing/Callsigns.tsx",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_54a6c85f4309d5b7",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 3936,
+        "finalText": "- **S6852 at line 76 (`src/components/landing/Callsigns.tsx`):** Fixed. I added `tabIndex={-1}` to the `role=\"tablist\"` container. It is now focusable, and the tab order is unchanged because the tabs keep their roving `tabIndex`, so keyboard behaviour is the same.\n- **Checks:** `pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0 (32/32 tests pass).\n- **Scope:** Only `Callsigns.tsx` was edited, and nothing was committed.",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file; small, safe fix.",
+      "startedAt": "2026-12-18T18:48:26.764Z",
+      "endedAt": "2026-12-18T18:48:54.704Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 8,
+      "slot": 2,
+      "id": "sonar-fix/src/components/landing/Pickup.tsx-b3c75c16",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/landing/Pickup.tsx",
+      "subjects": [
+        "AaKAVQ8zvQavg0F5fhGg"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "17b996b12f0e583e543db83e2899b7a06b95e393",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 4764,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1115,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1125,
+          "tail": "✔ open PRs per org leave out your own account (0.105417ms)\n✔ asking for an issue, and what isn't asking (1.75425ms)\n✔ LFX timeline rows become dates in the table's year (0.600208ms)\n✔ Atom with several links, and RSS with CDATA (0.985583ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.517042ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 116.731666\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/landing/Pickup.tsx",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_5a47b2f01a52e23e",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2758,
+        "finalText": "- **Line 477, S6852 (tablist must be focusable):** Added `tabIndex={-1}` to the `role=\"tablist\"` container in `src/components/landing/Pickup.tsx`. I chose `-1` rather than `0` so the container becomes focusable without adding an extra Tab stop; the step buttons keep their existing roving `tabIndex`, so keyboard behaviour is unchanged.\n\n`pnpm lint`, `pnpm typecheck` and `pnpm test` all exit 0 (32/32 tests pass). I did not re-run SonarQube, so the issue's closure is unconfirmed until the next scan.",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file; small, safe fix.",
+      "startedAt": "2026-12-18T18:48:54.712Z",
+      "endedAt": "2026-12-18T18:49:22.716Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 8,
+      "slot": 3,
+      "id": "sonar-fix/src/components/landing/Tour.tsx-9a589306",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/landing/Tour.tsx",
+      "subjects": [
+        "AaKAVQ9AvQavg0F5fhGj"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "102fefde6d1a7b64435f00aa8952032fc65e604e",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 4996,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1374,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1155,
+          "tail": "✔ open PRs per org leave out your own account (0.263125ms)\n✔ asking for an issue, and what isn't asking (1.905833ms)\n✔ LFX timeline rows become dates in the table's year (0.656291ms)\n✔ Atom with several links, and RSS with CDATA (3.260584ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (2.605834ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 116.752916\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/landing/Tour.tsx",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_35f8a5ca486139d2",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 2081,
+        "finalText": "Fixed the SonarQube issue in `src/components/landing/Tour.tsx`.\n\n- **Line 730, typescript:S7727 (`strip` passed directly to `.map`):** changed `{mine.map(strip)}` to `{mine.map((r, i) => strip(r, i))}`. `strip` takes `(r: Row, i: number)`, so the explicit arrow passes the same row and index that `.map` would, and behavior is unchanged. The `theirs` branch already calls `strip` through an arrow, so it needed no change.\n\nChecks: `pnpm lint`, `pnpm typecheck` and `pnpm test` all exited 0 (32/32 tests passed). I did not run git, gh, curl, or any install command, and I did not touch the excluded files.\n\nAssumptions: the job ID and the \"upkeep\" wording did not change the scope, so I limited the edit to the one reported line.",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file; small, safe fix.",
+      "startedAt": "2026-12-18T18:49:22.723Z",
+      "endedAt": "2026-12-18T18:49:48.489Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 9,
+      "slot": 1,
+      "id": "sonar-fix/src/components/landing/field/field.ts-6acf224f",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/landing/field/field.ts",
+      "subjects": [
+        "AaKAVQ8lvQavg0F5fhGc"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "65b642d0596af7acad250dab5bcfc550026c511b",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5556,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1341,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1082,
+          "tail": "✔ open PRs per org leave out your own account (0.106666ms)\n✔ asking for an issue, and what isn't asking (2.336917ms)\n✔ LFX timeline rows become dates in the table's year (0.896083ms)\n✔ Atom with several links, and RSS with CDATA (2.214834ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (0.684333ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 108.869291\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/landing/field/field.ts",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_9b97025ced71b79d",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 3983,
+        "finalText": "- **Line 967 (S9383, `document.fonts?.ready.then(...)`)**: prefixed the chain with `void` so the promise is explicitly marked as ignored. Runtime behavior is unchanged, since there was no rejection handler before and none was added. `pnpm lint` and `pnpm typecheck` both pass.\n- **Not run:** `pnpm test`, since the change is a single `void` keyword and typecheck and lint cover it.\n- **Left alone:** the other `renderer.compileAsync(...).catch(...).then(...)` chain further down ends in a `.then` without a rejection handler. SonarQube didn't flag it at line 967, and adding a handler would change what the code does, so I didn't touch it.",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file, the small safe fix the rules put first.",
+      "startedAt": "2026-12-18T19:08:30.838Z",
+      "endedAt": "2026-12-18T19:09:05.577Z"
+    },
+    {
+      "night": "2026-12-18",
+      "round": 9,
+      "slot": 2,
+      "id": "sonar-fix/src/components/print/sound.ts-5b8d857b",
+      "kind": "sonar-fix",
+      "title": "Fix 1 SonarQube issue in src/components/print/sound.ts",
+      "subjects": [
+        "AaKAVQ9cvQavg0F5fhGq"
+      ],
+      "status": "committed",
+      "reason": null,
+      "sha": "0a10a86c89b07e6f54739a38358fd3331b29d4e7",
+      "checks": [
+        {
+          "name": "lint",
+          "status": "ok",
+          "code": 0,
+          "ms": 5011,
+          "tail": "\n$ eslint"
+        },
+        {
+          "name": "typecheck",
+          "status": "ok",
+          "code": 0,
+          "ms": 1251,
+          "tail": "Generating route types...\n✓ Types generated successfully\n\n$ next typegen && tsc --noEmit"
+        },
+        {
+          "name": "test",
+          "status": "ok",
+          "code": 0,
+          "ms": 1058,
+          "tail": "✔ open PRs per org leave out your own account (0.193958ms)\n✔ asking for an issue, and what isn't asking (1.751416ms)\n✔ LFX timeline rows become dates in the table's year (1.355334ms)\n✔ Atom with several links, and RSS with CDATA (5.187083ms)\n✔ good first issues: no repeats, 30+ stars, two per repo (1.866416ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 112.611333\n\n$ tsc -p tsconfig.test.json && node --test \".test-build/tests/**/*.test.js\""
+        }
+      ],
+      "diff": {
+        "files": [
+          {
+            "path": "src/components/print/sound.ts",
+            "added": 1,
+            "deleted": 1
+          }
+        ],
+        "fileCount": 1,
+        "changedLines": 2
+      },
+      "tirion": {
+        "sessionId": "sess_71d6319312e96857",
+        "status": "ok",
+        "exitCode": 0,
+        "classification": "success",
+        "micros": 1876,
+        "finalText": "- **S7767 (line 59, `| 0` → `Math.trunc`):** Changed `ticks[(Math.random() * ticks.length) | 0]` to `ticks[Math.trunc(Math.random() * ticks.length)]`. The argument is never negative, so `Math.trunc` gives the same index as `| 0`.\n\n`pnpm lint` and `pnpm typecheck` both exited 0. I did not run `pnpm test`, since this one-line change is covered by lint and typecheck.",
+        "runs": 1
+      },
+      "why": "Single SonarQube issue in one file, and the night PR gate and checks are green.",
+      "startedAt": "2026-12-18T19:09:05.585Z",
+      "endedAt": "2026-12-18T19:09:30.627Z"
+    }
+  ],
+  "notMade": [],
+  "pr": {
+    "number": 1,
+    "url": "https://github.com/VanshajPoonia/spool/pull/1"
+  },
+  "pushes": 3,
+  "maxPushes": 3,
+  "waitingCommits": true,
+  "prGate": {
+    "status": "OK",
+    "failed": []
+  },
+  "prChecks": {
+    "pass": 5,
+    "fail": 0,
+    "pending": 0
+  },
+  "left": [
+    {
+      "what": "@types/node 20.19.43 to 26.6.12",
+      "why": "major 20 to 26"
+    },
+    {
+      "what": "@types/three 0.180.0 to 0.187.0",
+      "why": "0.x minor bump 0.180.0 to 0.187.0"
+    },
+    {
+      "what": "eslint 9.39.5 to 10.17.0",
+      "why": "major 9 to 10"
+    },
+    {
+      "what": "three 0.180.0 to 0.187.0",
+      "why": "0.x minor bump 0.180.0 to 0.187.0"
+    },
+    {
+      "what": "typescript 5.9.3 to 7.1.2",
+      "why": "major 5 to 7"
+    },
+    {
+      "what": ".github/workflows/ci.yml:15 githubactions:S7637",
+      "why": "a security issue, a person should review it"
+    },
+    {
+      "what": "scripts/readout.mjs:25 jssecurity:S8705",
+      "why": "a security issue, a person should review it"
+    },
+    {
+      "what": "sonar-fix/src/components/landing/scroll.ts-11ced624",
+      "why": "the Foreman skipped it: Over the 3-job limit this round; a 2-issue single-file fix for a later round."
+    },
+    {
+      "what": "sonar-fix/src/lib/feeds.ts-9080652e",
+      "why": "the Foreman skipped it: Over the 3-job limit this round; a 2-issue single-file fix for a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/app/GsocView.tsx-8390e08f",
+      "why": "the Foreman skipped it: Over this round's limit of 3 jobs; can run in a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/app/Priority.tsx-c554a2db",
+      "why": "the Foreman skipped it: Over this round's limit of 3 jobs; can run in a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/app/ThreadRow.tsx-afa3c72f",
+      "why": "the Foreman skipped it: Over this round's limit of 3 jobs; can run in a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/landing/Callsigns.tsx-b54a7da8",
+      "why": "the Foreman skipped it: Over this round's limit of 3 jobs; can run in a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/landing/Pickup.tsx-b3c75c16",
+      "why": "the Foreman skipped it: Over this round's limit of 3 jobs; can run in a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/landing/Tour.tsx-9a589306",
+      "why": "the Foreman skipped it: Over this round's limit of 3 jobs; can run in a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/landing/field/field.ts-6acf224f",
+      "why": "the Foreman skipped it: Over this round's limit of 3 jobs; can run in a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/print/sound.ts-5b8d857b",
+      "why": "the Foreman skipped it: Over this round's limit of 3 jobs; can run in a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/landing/field/field.ts-6acf224f",
+      "why": "the Foreman skipped it: Over the 3-job limit this round; deferred to a later round."
+    },
+    {
+      "what": "sonar-fix/src/components/print/sound.ts-5b8d857b",
+      "why": "the Foreman skipped it: Over the 3-job limit this round; deferred to a later round."
+    }
+  ],
+  "flake": {
+    "samples": 15,
+    "runs": 45,
+    "testRuns": 1440,
+    "flaky": [],
+    "alwaysFailing": []
+  },
+  "modelNotes": [],
+  "pushProblems": [
+    {
+      "round": 4,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 5,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 6,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 7,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 8,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 9,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 10,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 11,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 12,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 13,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 14,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    },
+    {
+      "round": 15,
+      "note": "push cap of 3 reached, commits wait for the morning"
+    }
+  ],
+  "clerk": null,
+  "spend": {
+    "capMicros": 2000000,
+    "spentMicros": 75412,
+    "unknown": 0,
+    "tirionSessions": 21,
+    "byModel": [
+      {
+        "model": "anthropic:claude-haiku-5-5",
+        "micros": 9221,
+        "inputTokens": 39026,
+        "outputTokens": 10634,
+        "calls": 31
+      },
+      {
+        "model": "claude-haiku-5-5",
+        "micros": 66191,
+        "inputTokens": 1357619,
+        "outputTokens": 28028,
+        "calls": 21
+      }
+    ]
+  }
+}
